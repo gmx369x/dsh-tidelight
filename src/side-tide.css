@@ -17,7 +17,9 @@ html[data-prism-motion=true] .tide-side-glow i {transition:opacity .3s ease,tran
   box-shadow:inset 0 -1px 1.5px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.35),0 0 6px color-mix(in srgb,var(--tide-dot,transparent) 42%,transparent);}
 
 /* Activity strip: fourteen small glass tubes, filled by the number of chats. */
-.tide-strip {appearance:none;position:relative;z-index:2;flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:6px;margin:0 0 6px;padding:8px 9px 9px;text-align:left;cursor:pointer;
+/* Every plugin shares one row here. Let it wrap, so the strip keeps a full line above the other buttons. */
+:has(>[data-slot="sidebar.footer.action"] .tide-strip) {flex-wrap:wrap;}
+.tide-strip {appearance:none;position:relative;z-index:2;order:-1;flex:0 0 100%;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:6px;margin:0 0 6px;padding:8px 9px 9px;text-align:left;cursor:pointer;
   border:1px solid var(--_kb,var(--border));border-radius:var(--ag-cs-r-md,8px);color:var(--secondary-foreground);
   background:linear-gradient(180deg,color-mix(in srgb,var(--foreground) 5%,transparent),transparent 60%),var(--ag-cs-panel-bg,var(--card));transition:border-color .14s ease;}
 .tide-strip:hover {border-color:color-mix(in srgb,var(--tide-hue) 55%,transparent);}

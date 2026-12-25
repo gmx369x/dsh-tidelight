@@ -1,5 +1,9 @@
 # TideLight changes
 
+## 1.2.1 (2026-12-26)
+
+- Fixed the activity strip being squeezed when another plugin, such as Paper Reading, also adds a button at the bottom of the sidebar. The strip now has its own row, and the two stack when the sidebar is collapsed.
+
 ## 1.2.0 (2026-12-26)
 
 - Opening animation. A tide rises under an aurora, a whale surfaces and blows, and the water drains away to show the app. It plays once when the app opens and lasts just under 3 seconds. Click or press a key to skip it. Light themes get a sunrise version.
