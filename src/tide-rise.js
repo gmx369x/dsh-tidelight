@@ -1,21 +1,24 @@
 // TideLight opening, written 2026-12-26. GPL-3.0-only. See NOTICE.
-// A small ray-marched sea: the tide rises, a whale surfaces and blows, then the water drains off the screen.
-const tideRiseSeconds=2.7, tideRisePatience=1500;
+// Dark themes play a rendered film of a whale surfacing (see NOTICE for the model's credit). Light themes, and dark ones
+// that cannot load the film, get a small ray-marched sea. Both end with water draining off the screen.
+const tideRiseSeconds=2.7, tideFilmSeconds=3.2, tideRisePatience=1500;
 const tideRiseVertex='#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}';
-const tideRiseFragment=`#version 300 es
+const tideShaderHead=`#version 300 es
 precision highp float;
 uniform vec2 uRes;
 uniform float uSec,uLight,uPitch,uGlow,uExpose,uOff,uTop,uBlow,uDrain;
 uniform vec3 uHue,uLow,uHigh;
 uniform sampler2D uNoise;
 out vec4 color;
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return textureLod(uNoise,(i+f+.5)/256.,0.).x;}
+`;
+const tideSeaPicture=`
 const float R=6.4;
 const vec2 YAW=vec2(.9336,.3584);
 const vec3 MOON=vec3(.3363,.1698,.9263);
 const vec3 BLOW=vec3(.35,.75,.1);
 
-float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return textureLod(uNoise,(i+f+.5)/256.,0.).x;}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 a=textureLod(uNoise,(i.xy+vec2(37.,239.)*i.z+f.xy+.5)/256.,0.).yx;return mix(a.x,a.y,f.z);}
 float fbm2(vec2 p){return n2(p)*.5+n2(p*2.03+7.1)*.27+n2(p*4.1+3.7)*.15+n2(p*8.3+1.3)*.08;}
 float fbm3(vec3 p){return n3(p)*.52+n3(p*2.1+5.2)*.28+n3(p*4.3+1.7)*.2;}
@@ -161,11 +164,10 @@ vec3 hide(vec3 p,vec3 rd,vec3 n,out vec3 look,out float weight){
   return mix(c,mix(vec3(.2,.27,.33)+uLow*.12,vec3(.85,.9,.93),uLight),wet);
 }
 
-vec3 scene(vec2 uv,float jitter,out float horizon){
+vec3 picture(vec2 uv,float jitter){
   vec3 ro=vec3(-.5+uSec*.12,1.62,-10.2);
   float cp=cos(uPitch),sp=sin(uPitch);
   vec3 v=normalize(vec3(uv,1.95)),rd=vec3(v.x,v.y*cp+v.z*sp,v.z*cp-v.y*sp);
-  horizon=rd.y;
   float far=1e4,weight=1.;vec3 c=vec3(0.),look=rd;int layers=24;
   // whale, only inside its bounding sphere
   float hit=-1.;
@@ -246,6 +248,22 @@ vec3 scene(vec2 uv,float jitter,out float horizon){
   c+=mix(uHue,uLow,.35)*(exp(-line*230.)*1.5+exp(-line*26.)*.2)*uGlow*(.55+.45*n2(vec2(uv.x*3.+uSec,2.)))*exp(-uv.x*uv.x*.4);
   return c;
 }
+vec3 grade(vec3 c,vec2 q){
+  c*=1.-dot(q,q)*mix(1.05,.28,uLight);
+  c=max(c,0.)*1.2;
+  return clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+}`;
+// The film fills the window like a cover image. Narrow windows keep the whale in view.
+const tideFilmPicture=`
+uniform sampler2D uFilm;
+vec3 picture(vec2 uv,float jitter){
+  float shape=uRes.x/uRes.y/(16./9.);
+  vec2 q=uv/max(shape,1.);
+  vec2 at=vec2(q.x*.28125+.5-.05*max(0.,1.-shape),q.y*.5+.5);
+  return pow(texture(uFilm,at).rgb,vec3(2.2));
+}
+vec3 grade(vec3 c,vec2 q){return clamp(c,0.,1.);}`;
+const tideDrain=`
 float caustic(vec2 p){
   float a=abs(n2(p+uSec*.6)-.5),b=abs(n2(p*1.35-uSec*.5+9.)-.5);
   return pow(1.-min(1.,(a+b)*1.9),5.);
@@ -263,8 +281,7 @@ void main(){
     uv+=vec2(slope*1.2,-.16)*lens;
     uv+=(vec2(n2(uv*5.+vec2(0.,uSec*3.)),n2(uv*5.+vec2(7.,uSec*3.)))-.5)*.075*sheet;
   }
-  float horizon;
-  vec3 c=scene(uv,jitter,horizon)*uExpose;
+  vec3 c=picture(uv,jitter)*uExpose;
   if(uDrain>0.){
     float depth=clamp(-over*2.2,0.,1.);
     vec3 water=mix(vec3(.004,.03,.044)+uHue*.018,vec3(.05,.15,.18),uLight);
@@ -279,10 +296,7 @@ void main(){
     alpha=1.-smoothstep(-px1*1.2,px1*1.2,over);
     alpha*=mix(1.,.8+.2*depth,sheet);
   }
-  vec2 q=at-.5;
-  c*=1.-dot(q,q)*mix(1.05,.28,uLight);
-  c=max(c,0.)*1.2;
-  c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
+  c=grade(c,at-.5);
   c=pow(c,vec3(1./2.2))+(jitter-.5)/140.;
   vec4 result=vec4(clamp(c,0.,1.)*alpha,alpha);
   if(over>0.&&uDrain>0.){
@@ -307,18 +321,20 @@ function tideNoise() {
   }
   return data;
 }
-function createTideScene(canvas) {
+function createTideScene(canvas,film) {
   const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,powerPreference:'high-performance'});
-  if(!gl) return null;
+  if(!gl) {film?.dispose();return null;}
   const parallel=gl.getExtension('KHR_parallel_shader_compile'),program=gl.createProgram();
-  for(const [type,source] of [[gl.VERTEX_SHADER,tideRiseVertex],[gl.FRAGMENT_SHADER,tideRiseFragment]]) {
+  for(const [type,source] of [[gl.VERTEX_SHADER,tideRiseVertex],[gl.FRAGMENT_SHADER,tideShaderHead+(film?tideFilmPicture:tideSeaPicture)+tideDrain]]) {
     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);gl.attachShader(program,shader);
   }
   gl.linkProgram(program);
-  let at;
+  let at,video;
   return {
+    seconds:film?tideFilmSeconds:tideRiseSeconds,
+    failed:()=>Boolean(film?.failed()),
     // Asking for the link status would block the app, so poll without waiting where the browser allows it.
-    ready:()=>!parallel || gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR),
+    ready:()=>(!film || film.ready()) && (!parallel || gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR)),
     start() {
       if(gl.isContextLost() || !gl.getProgramParameter(program,gl.LINK_STATUS)) {
         if(!gl.isContextLost()) console.warn('TideLight opening:',gl.getAttachedShaders(program).map(s=>gl.getShaderInfoLog(s)).join('\n')||gl.getProgramInfoLog(program));
@@ -330,10 +346,18 @@ function createTideScene(canvas) {
       for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
       at=Object.fromEntries(tideRiseUniforms.map(name=>[name,gl.getUniformLocation(program,name)]));
       gl.uniform1i(at.uNoise,0);
+      if(film) {
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,video=gl.createTexture());
+        for(const [key,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,key,value);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+        gl.uniform1i(gl.getUniformLocation(program,'uFilm'),1);
+        film.play();
+      }
       return true;
     },
     draw(seconds,look) {
-      const f=tideRiseFrame(seconds);
+      const f=film?tideFilmFrame(seconds):tideRiseFrame(seconds);
+      if(video) {const picture=film.frame();if(picture) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,picture);}
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.uniform2f(at.uRes,canvas.width,canvas.height);
       for(const [name,value] of Object.entries(f)) gl.uniform1f(at[name],value);
@@ -342,8 +366,39 @@ function createTideScene(canvas) {
       gl.drawArrays(gl.TRIANGLES,0,3);
     },
     lost:()=>gl.isContextLost(),
-    dispose() {gl.getExtension('WEBGL_lose_context')?.loseContext();}
+    dispose() {film?.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext();}
   };
+}
+// The film travels the same authenticated route as the plugin's other requests, so nothing leaves this computer.
+function loadTideFilm() {
+  const video=document.createElement('video'),abort=new AbortController();
+  let url,failed=false,fresh=true;
+  const fail=()=>{failed=true;};
+  video.muted=true;video.playsInline=true;video.preload='auto';video.onerror=fail;
+  fetch(new URL(prismPackage+'/whale-night.mp4',document.baseURI),{signal:abort.signal}).then(async result=>{
+    if(!result.ok) throw Error('HTTP '+result.status);
+    const blob=await result.blob();
+    if(abort.signal.aborted) return;
+    video.src=url=URL.createObjectURL(blob);video.load();
+  }).catch(fail);
+  const watch=()=>{fresh=true;if(!abort.signal.aborted) video.requestVideoFrameCallback?.(watch);};
+  watch();
+  return {
+    failed:()=>failed,
+    ready:()=>video.readyState>=3,
+    play:()=>{video.play().catch(fail);},
+    // The film has fewer frames than the screen, so upload each one only once.
+    frame() {
+      if(!fresh || video.readyState<2) return null;
+      fresh=!video.requestVideoFrameCallback;
+      return video;
+    },
+    dispose() {abort.abort();video.onerror=null;video.pause();video.removeAttribute('src');video.load();if(url) URL.revokeObjectURL(url);}
+  };
+}
+function tideFilmFrame(seconds) {
+  const part=(from,to)=>Math.max(0,Math.min(1,(seconds-from)/(to-from))),fade=part(0,.3),drain=part(2.35,tideFilmSeconds);
+  return {uSec:seconds+3.4,uExpose:fade*fade*(3-2*fade),uDrain:drain*drain*(1.7-.7*drain)};
 }
 // The whole performance as a function of time, so any moment can be drawn on its own.
 function tideRiseFrame(seconds) {
@@ -371,12 +426,13 @@ function tideLook() {
 let tideRiseStop;
 function playTideRise({onEnd}={}) {
   tideRiseStop?.();
-  const layer=document.createElement('div'),canvas=document.createElement('canvas'),look=tideLook();
+  const layer=document.createElement('div'),look=tideLook();
+  let canvas=document.createElement('canvas');
   layer.className='tide-opening';layer.dataset.light=look.light?'1':'0';layer.setAttribute('aria-hidden','true');
   layer.append(document.createElement('i'),canvas);
   // The top layer keeps it above open dialogs without moving the keyboard focus.
   layer.popover='manual';document.body.append(layer);layer.showPopover();
-  const scene=createTideScene(canvas),born=performance.now();
+  let scene=createTideScene(canvas,look.light?undefined:loadTideFilm()),born=performance.now();
   let frame,last,clock=0,running=false,slow=0,scale=Math.min(devicePixelRatio||1,1.5),closed=false;
   const pixels=1.9e6;
   const size=()=>{
@@ -406,6 +462,11 @@ function playTideRise({onEnd}={}) {
   const tick=now=>{
     if(closed) return;
     frame=requestAnimationFrame(tick);
+    if(scene?.failed() && clock<.3) {
+      // No film: use the live sea on a fresh canvas.
+      scene.dispose();const next=document.createElement('canvas');canvas.replaceWith(next);canvas=next;
+      scene=createTideScene(canvas);born=now;clock=0;running=false;delete layer.dataset.running;
+    }
     if(!running) {
       if(!scene || now-born>tideRisePatience) {leave(320);return;}
       if(!scene.ready()) return;
@@ -418,10 +479,10 @@ function playTideRise({onEnd}={}) {
     slow=gap>42?slow+1:Math.max(0,slow-.5);
     if(slow>=3 && scale>.4) {scale*=.68;slow=0;size();}
     clock+=Math.min(gap,60)/1000;
-    if(clock>=tideRiseSeconds) {stop();return;}
+    if(clock>=scene.seconds) {stop();return;}
     scene.draw(clock,look);
   };
-  const guard=setTimeout(stop,tideRisePatience+tideRiseSeconds*2000);
+  const guard=setTimeout(stop,tideRisePatience*2+tideFilmSeconds*2000);
   for(const type of ['pointerdown','keydown']) window.addEventListener(type,skip,true);
   window.addEventListener('resize',size);
   tideRiseStop=stop;

@@ -1,5 +1,11 @@
 # TideLight changes
 
+## 1.3.0 (2026-12-26)
+
+- New opening for dark themes: a rendered film of a humpback whale surfacing under the aurora. It lasts about 3 seconds and still ends with the water draining away to show the app. Skipping and the on/off switch work as before.
+- Light themes keep the live sunrise opening. Dark themes fall back to the live opening if the film cannot load.
+- The film is part of the plugin and loads from your own computer. It adds about 4 MB to the download.
+
 ## 1.2.1 (2026-12-26)
 
 - Fixed the activity strip being squeezed when another plugin, such as Paper Reading, also adds a button at the bottom of the sidebar. The strip now has its own row, and the two stack when the sidebar is collapsed.

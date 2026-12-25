@@ -14,7 +14,7 @@ TideLight is a modified version of [LumaTide 0.3.6](https://github.com/Xintao-H/
 - **Quick-start cards.** Click a card to fill the message box. It never sends for you. You can edit, add and remove cards.
 - **Clickable activity map.** Click a day to see its chats, then click a chat to open it.
 - **Breakable glass.** Click empty glass on the activity card to crack it, and again to break it. Each pane hides a second chart. Clicking a day still opens its chats.
-- **Opening animation.** A tide rises, a whale surfaces and blows, and the water drains away to show the app. It plays once when the app opens. Click or press a key to skip it.
+- **Opening animation.** A humpback whale surfaces under the aurora, and the water drains away to show the app. Light themes get a sunrise version. It plays once when the app opens. Click or press a key to skip it.
 - **Livelier sidebar.** Aurora light that gathers beside the open chat, a strip showing your last 14 days, and project colours that match the home charts.
 - **Projects tab** with your chats per project.
 - **Recent chats tab** and a **day streak** on the home screen.
@@ -54,7 +54,7 @@ Install from GitHub, not from your working folder. DSH links to a local folder, 
 |---|---|
 | `src/home-kit.js`, `src/home-kit.css` | Quick-start cards, tips, chat lists |
 | `src/break-glass.js`, `src/break-glass.css` | Breakable glass and the charts under it |
-| `src/tide-rise.js`, `src/tide-rise.css` | Opening animation |
+| `src/tide-rise.js`, `src/tide-rise.css`, `assets/whale-night.mp4` | Opening animation |
 | `src/side-tide.js`, `src/side-tide.css` | Sidebar glow, activity strip and project colours |
 | `src/studio-home.js` | Home screen, activity map, trends |
 | `src/panel.js` | Settings |
@@ -68,6 +68,8 @@ Cards and settings are stored on your PC. TideLight sends text to your chosen mo
 ## Licence and credits
 
 [GPL-3.0-only](LICENSE). If you share a changed version, keep the same licence, share its source, keep the credits, and say what you changed and when. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+The whale in the opening film is based on [High-Poly Humbpack Whale](https://sketchfab.com/3d-models/high-poly-humbpack-whale-5a6a09f1c27e4d0f890f2a30c10d7a81) by [K9239](https://sketchfab.com/K9239), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was posed, animated, lit and rendered for TideLight.
 
 - Obsidian Prism, the original work: Copyright (C) 2026 RMvdesi and contributors
 - LumaTide, the DSH version: Xintao-H

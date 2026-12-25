@@ -1,5 +1,6 @@
 // Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // DSH host integration updated 2026-12-14 for authenticated 0.3 routes. See NOTICE.
+import { readFile } from 'node:fs/promises';
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm';
 
 export const name = 'dsh-tidelight';
@@ -16,14 +17,17 @@ function respond(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
+// DSH 0.3 authenticates routes before dispatch. 0.2 exposes the check on Connection.
+function allowed(ctx, req, peer) {
+  return peer ? peer.principal.kind === 'owner' :
+    typeof ctx.connection.requestRejection === 'function' && ctx.connection.requestRejection(req) === undefined;
+}
+
 export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact', path: '/' + name + '/model', auth: 'required',
     async handler(req, res, peer) {
-      // DSH 0.3 authenticates routes before dispatch. 0.2 exposes the check on Connection.
-      const authorized = peer ? peer.principal.kind === 'owner' :
-        typeof ctx.connection.requestRejection === 'function' && ctx.connection.requestRejection(req) === undefined;
-      if (!authorized) return respond(res, 403, {error:'This request is not authorised by DSH'});
+      if (!allowed(ctx, req, peer)) return respond(res, 403, {error:'This request is not authorised by DSH'});
       if (req.method !== 'POST') return respond(res, 405, {error:'Use POST'});
       if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, {error:'JSON is required'});
       const abort = new AbortController();
@@ -58,4 +62,17 @@ export function apply(ctx) {
       } finally { res.off('close', cancel); }
     }
   }), 'Prism: model actions');
+  // The opening film, read from this package's own folder. The path is fixed, so no other file can be asked for.
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', path: '/' + name + '/whale-night.mp4', auth: 'required',
+    async handler(req, res, peer) {
+      if (!allowed(ctx, req, peer)) return respond(res, 403, {error:'This request is not authorised by DSH'});
+      if (req.method !== 'GET') return respond(res, 405, {error:'Use GET'});
+      try {
+        const film = await readFile(new URL('../assets/whale-night.mp4', import.meta.url));
+        res.writeHead(200, {'content-type':'video/mp4', 'content-length':film.length, 'cache-control':'no-store', 'x-content-type-options':'nosniff'});
+        res.end(film);
+      } catch { if (!res.headersSent) respond(res, 404, {error:'The opening film is missing'}); }
+    }
+  }), 'TideLight: opening film');
 }
