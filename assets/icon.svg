@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>LumaTide · 光汐</title>
+  <defs>
+    <linearGradient id="sky" x2=".8" y2="1">
+      <stop stop-color="#24315f"/>
+      <stop offset=".56" stop-color="#101932"/>
+      <stop offset="1" stop-color="#181333"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="0" y1=".5" x2=".98" y2=".75">
+      <stop stop-color="#bbfff9"/>
+      <stop offset=".25" stop-color="#4ce9ed"/>
+      <stop offset=".64" stop-color="#6da2ff"/>
+      <stop offset="1" stop-color="#df9bff"/>
+    </linearGradient>
+    <linearGradient id="tide" x1=".1" y1="0" x2=".85" y2="1">
+      <stop stop-color="#42d6ff"/>
+      <stop offset=".56" stop-color="#647aff"/>
+      <stop offset="1" stop-color="#bf91fb"/>
+    </linearGradient>
+    <radialGradient id="air">
+      <stop stop-color="#44b8ff" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#2777ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="252" height="252" rx="58" fill="url(#sky)" stroke="#405180" stroke-width="3"/>
+  <circle cx="124" cy="122" r="116" fill="url(#air)"/>
+  <path fill="url(#tide)" d="M32 161C78 171 97 129 131 141S178 191 225 151C200 207 157 219 113 193S62 163 32 161Z"/>
+  <path fill="url(#crest)" d="M26 151C85 151 73 55 158 48C131 62 120 91 137 110C157 133 192 111 228 102C197 128 181 163 145 143C116 127 113 112 83 135C62 151 47 158 26 151Z"/>
+  <path fill="#eeffff" d="M186 43C190 65 195 71 216 75C195 79 190 84 186 106C182 84 177 79 156 75C177 71 182 65 186 43Z"/>
+</svg>

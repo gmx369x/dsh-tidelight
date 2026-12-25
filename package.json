@@ -1,0 +1,33 @@
+{
+  "name": "dsh-lumatide",
+  "version": "0.3.6",
+  "description": "LumaTide · 光汐，为 DeepSeek Harness 提供四套配色、动态极光、字符涟漪和模型推理档位记忆。",
+  "repository": { "type": "git", "url": "git+https://github.com/Xintao-H/dsh-lumatide.git" },
+  "homepage": "https://github.com/Xintao-H/dsh-lumatide#readme",
+  "icon": "assets/icon.png",
+  "keywords": ["dsh-plugin", "deepseek-harness", "theme", "lumatide"],
+  "type": "module",
+  "main": "./src/host.js",
+  "exports": {
+    ".": "./src/host.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-slots", "@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-model-selection", "@deepseek-ai/dsh-client-ui-theme", "@deepseek-ai/dsh-client-ui-sidebar-right"]
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5 || ^0.3.0-rc.1",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "scripts": { "build": "node scripts/build.mjs" },
+  "license": "GPL-3.0-only"
+}
+
