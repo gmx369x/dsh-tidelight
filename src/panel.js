@@ -1,4 +1,4 @@
-// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
+// Modified for TideLight v1.2.0, 2026-12-26: English text and interface changes. See NOTICE.
 // DSH adaptation of the Obsidian Prism settings center, updated 2026-12-14.
 const panelThemes = {auto:'Automatic', host:'Follow app theme', warm:'Warm Charcoal', obsidian:'Deep Obsidian'};
 const panelDaylight = {crystal:'Daylight Crystal', alabaster:'Warm Alabaster'};
@@ -135,7 +135,7 @@ function SettingsPanel({startOpen=false}={}) {
   const edgeRange=(key,title,desc,unit='')=>panelRow(key,title,desc,h('label',{className:'prism-edge-range'},
     h('input',{type:'range','aria-label':title,min:prismEdgeRanges[key][0],max:prismEdgeRanges[key][1],step:.05,
       value:p[key],onChange:e=>setPref(key,e.target.valueAsNumber)}),h('output',null,p[key].toFixed(2)+unit)));
-  const groupBox=(id,title,rows,extra)=> (group===id||group==='all')&&h('section',{key:id,className:'ag-cs-settings-group','data-ag-cs-group':id},
+  const groupBox=(id,title,rows,extra)=> (group===id||group==='all'||id==='side'&&group==='home')&&h('section',{key:id,className:'ag-cs-settings-group','data-ag-cs-group':id},
     h('div',{className:'ag-cs-settings-subhead'},title),rows&&h('div',{className:'ag-cs-settings-card divide-y'},...rows),extra);
   const fullRoster=actors.parseMascotSpec(p.roster)||{};
   const paletteName=themes[p.theme]||'Automatic';
@@ -175,7 +175,15 @@ function SettingsPanel({startOpen=false}={}) {
         groupBox('home','Home screen',[
           toggle('quickStarts','Quick-start cards','Show cards that fill the message box for you. They never send.'),
           toggle('cardTilt','Card tilt','Cards lean towards your pointer. Needs Motion to be on.'),
-          toggle('homePanel','Activity card','Show your chat numbers, activity map and recent chats.')
+          toggle('homePanel','Activity card','Show your chat numbers, activity map and recent chats.'),
+          toggle('breakGlass','Breakable glass','Click empty glass on the activity card twice to break it and see another chart. With Motion off, one click swaps the chart.')
+        ]),
+        groupBox('side','Sidebar and opening',[
+          panelRow('tideRise','Opening animation','A tide rises and a whale surfaces when the app opens. Click or press a key to skip it. Needs Motion to be on.',
+            h('span',{className:'tide-opening-control'},h('button',{type:'button',className:'tide-link',onClick:()=>playTideRise()},'Play now'),h(PrismSwitch,{label:'Opening animation',value:p.tideRise,onChange:v=>setPref('tideRise',v)}))),
+          toggle('sideGlow','Sidebar glow','Aurora light along the sidebar edge. It gathers beside the open chat and moves faster while a chat is running.'),
+          toggle('sideStrip','Activity strip','Your last 14 days at the bottom of the sidebar. Click it to go to the home screen.'),
+          toggle('sideColors','Project colours','Colour chats and folders in the sidebar to match the home charts.')
         ]),
         groupBox('interaction','Typing, sidebar and pets',[
           toggle('compactComposer','Compact message box','Use less empty space around the message box and its toolbar.'),
@@ -205,7 +213,7 @@ function SettingsPanel({startOpen=false}={}) {
         groupBox('about','Backup & about',null,h(React.Fragment,null,h('div',{className:'ag-cs-about-box'},
           h('div',{className:'ag-cs-about-repo-info'},h('a',{href:'https://github.com/Xintao-H/dsh-lumatide',target:'_blank',rel:'noreferrer'},'Based on LumaTide 0.3.6 by Xintao-H',' ↗')),
           h('a',{href:'https://github.com/RMvdesi/obsidian-prism',target:'_blank',rel:'noreferrer'},'RMvdesi / Obsidian Prism',' ↗'),
-          h('details',null,h('summary',null,'Version and licence'),h('p',{className:'ag-cs-about-disclaimer'},'TideLight v'+prismVersion+' is a modified version, changed on 2026-12-25. It is not an official release of either project. The original work is by RMvdesi and the Obsidian Prism contributors. LumaTide is the DSH port by Xintao-H, based on v1.0.8-beta.2 with the aurora and ripple core from v1.0.8-beta.3 (41cc481). Licence: GPL-3.0-only. Full credits are in NOTICE and THIRD_PARTY_NOTICES.md.'))),
+          h('details',null,h('summary',null,'Version and licence'),h('p',{className:'ag-cs-about-disclaimer'},'TideLight v'+prismVersion+' is a modified version, last changed on 2026-12-26. It is not an official release of either project. The original work is by RMvdesi and the Obsidian Prism contributors. LumaTide is the DSH port by Xintao-H, based on v1.0.8-beta.2 with the aurora and ripple core from v1.0.8-beta.3 (41cc481). Licence: GPL-3.0-only. Full credits are in NOTICE and THIRD_PARTY_NOTICES.md.'))),
           h(PrismConfigBackup)))
       )),h('div',{ref:stageMount,className:'prism-stage-mount'})));
 }

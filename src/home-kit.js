@@ -1,4 +1,4 @@
-// TideLight home additions, written 2026-12-25. GPL-3.0-only. See NOTICE.
+// TideLight home additions, written 2026-12-25, updated 2026-12-26. GPL-3.0-only. See NOTICE.
 // Quick-start cards, tips and chat links for the home screen. Cards only fill the message box. They never send.
 const quickStartKey=storageNamespace+'/quick-starts-v1';
 const quickStartLimit=9;
@@ -56,6 +56,7 @@ async function fillHomeComposer(content,text) {
 }
 const homeTips=[
   'Click a day in the activity map to see its chats.',
+  'Click empty glass on the activity card twice. It breaks, and there is another chart underneath.',
   'Right-click inside a chat for copy, translate and side chat.',
   'Press Edit next to Quick start to write your own cards.',
   'Choose your pets on the pet stage, in Settings → General → TideLight.',

@@ -1,4 +1,4 @@
-// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
+// Modified for TideLight v1.2.0, 2026-12-26: English text and interface changes. See NOTICE.
 // Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 const themes = {
   auto:'System · Obsidian / Crystal', obsidian:'Deep Obsidian', warm:'Warm Charcoal',
@@ -21,7 +21,8 @@ const defaults = {theme:'auto', roster:'r:c1,k1+m', vial:true, slider:true, moti
   darkAuraStyle:'prism',darkAura:'balanced',edgeIntensity:.85,edgeSpeed:1,homeRipple:true,convRipple:'subtle',effortMemory:true,
   smoothCaret:true,compactComposer:true,bottomScroll:'inertia',directMenu:true,codeFont:'system',codeLigatures:false,
   targetFps:'180', rim:true, radius:'standard',
-  quickStarts:true, cardTilt:true, homePanel:true};
+  quickStarts:true, cardTilt:true, homePanel:true, breakGlass:true,
+  tideRise:true, sideGlow:true, sideStrip:true, sideColors:true};
 // Keep this port's v1 storage independent of the installation name. Old and new
 // releases use the same preferences, chat history, per-model choices and wallpaper.
 const storageNamespace = 'dsh-obsidian-prism';

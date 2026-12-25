@@ -1,0 +1,46 @@
+/* TideLight sidebar, written 2026-12-26. GPL-3.0-only. See NOTICE. */
+[data-tide-side] {position:relative;}
+.tide-side-glow {position:absolute;inset:0 0 0 auto;width:132px;max-width:100%;overflow:hidden;pointer-events:none;z-index:1;mix-blend-mode:screen;}
+html[data-ag-cs-theme=light] .tide-side-glow {mix-blend-mode:multiply;}
+.tide-side-glow canvas {position:absolute;inset:0;width:100%;height:100%;}
+/* The lamp beside the open chat: a bead of bright water resting against the edge. */
+.tide-side-glow i {position:absolute;top:-15px;right:0;width:3px;height:30px;border-radius:3px 0 0 3px;opacity:0;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ag-cs-accent,var(--primary)) 55%,white) 30%,white 50%,color-mix(in srgb,var(--ag-cs-accent,var(--primary)) 55%,white) 70%,transparent);
+  box-shadow:0 0 7px var(--ag-cs-accent,var(--primary)),0 0 20px color-mix(in srgb,var(--ag-cs-accent,var(--primary)) 60%,transparent);transition:opacity .3s ease;}
+html[data-ag-cs-theme=light] .tide-side-glow i {background:linear-gradient(180deg,transparent,var(--ag-cs-accent,var(--primary)) 35%,var(--ag-cs-accent,var(--primary)) 65%,transparent);}
+.tide-side-glow i[data-on="1"] {opacity:1;}
+html[data-prism-motion=true] .tide-side-glow i {transition:opacity .3s ease,transform .52s cubic-bezier(.3,1.35,.45,1);}
+
+/* Project colours: small glass beads beside chats, tinted folders beside projects. */
+[data-tide-side] [data-row-key^="session:"]>span:first-child:empty::after {content:'';width:9px;height:9px;flex:none;margin:auto;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9) 0 7%,rgba(255,255,255,.2) 20%,transparent 38%),radial-gradient(circle at 60% 74%,rgba(255,255,255,.2),transparent 44%),var(--tide-dot,transparent);
+  box-shadow:inset 0 -1px 1.5px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.35),0 0 6px color-mix(in srgb,var(--tide-dot,transparent) 42%,transparent);}
+
+/* Activity strip: fourteen small glass tubes, filled by the number of chats. */
+.tide-strip {appearance:none;position:relative;z-index:2;flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:6px;margin:0 0 6px;padding:8px 9px 9px;text-align:left;cursor:pointer;
+  border:1px solid var(--_kb,var(--border));border-radius:var(--ag-cs-r-md,8px);color:var(--secondary-foreground);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--foreground) 5%,transparent),transparent 60%),var(--ag-cs-panel-bg,var(--card));transition:border-color .14s ease;}
+.tide-strip:hover {border-color:color-mix(in srgb,var(--tide-hue) 55%,transparent);}
+.tide-strip:focus-visible {outline:2px solid var(--tide-hue);outline-offset:1px;}
+.tide-strip-head {display:flex;justify-content:space-between;gap:8px;white-space:nowrap;color:var(--muted-foreground);font:400 11.5px/16px var(--font-sans);}
+.tide-strip-head b {overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--secondary-foreground);}
+.tide-tubes {display:flex;gap:4px;height:36px;}
+.tide-tubes i {position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:4px 4px 6px 6px;
+  background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,255,255,.025) 30%,rgba(255,255,255,.02) 66%,rgba(255,255,255,.1));
+  box-shadow:inset 0 0 0 .75px color-mix(in srgb,var(--foreground) 19%,transparent),inset 0 -2px 3px rgba(0,0,0,.28);}
+/* glass highlight, in front of the water */
+.tide-tubes i::after {content:'';position:absolute;inset:2px auto 3px 18%;width:16%;border-radius:2px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.12) 45%,rgba(255,255,255,.26));}
+.tide-tubes em {position:absolute;inset:auto 0 0;border-radius:0 0 5px 5px;opacity:.5;
+  background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 34%,rgba(255,255,255,.14) 70%,rgba(0,0,0,.22)),linear-gradient(180deg,color-mix(in srgb,var(--tide-hue) 78%,white),var(--tide-hue) 26%,color-mix(in srgb,var(--tide-hue) 52%,#04101f));}
+.tide-tubes [data-full] em {opacity:1;}
+.tide-tubes i:not([data-full]) em {background:color-mix(in srgb,var(--foreground) 30%,transparent);}
+/* the meniscus: a lit ellipse where water meets glass */
+.tide-tubes [data-full] em::before {content:'';position:absolute;inset:-2px 0 auto;height:4px;border-radius:50%;
+  background:radial-gradient(60% 70% at 40% 40%,rgba(255,255,255,.95),color-mix(in srgb,var(--tide-hue) 55%,white) 70%);box-shadow:0 0 5px color-mix(in srgb,var(--tide-hue) 65%,transparent);}
+.tide-tubes [data-today] {box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tide-hue) 80%,white),0 0 8px color-mix(in srgb,var(--tide-hue) 38%,transparent);}
+.tide-strip[data-lively]:hover em::before {animation:tide-slosh 1.5s ease-in-out var(--wait) infinite;}
+@keyframes tide-slosh {0%,100% {transform:rotate(-7deg);}50% {transform:rotate(7deg) translateY(-1px);}}
+.tide-strip[data-wide="0"] {flex:none;width:32px;margin:0 auto 6px;padding:5px;}
+.tide-strip[data-wide="0"] .tide-tubes {height:24px;gap:2px;}
+html[data-ag-cs-theme=light] .tide-tubes i {background:linear-gradient(90deg,rgba(20,40,80,.1),rgba(255,255,255,.7) 30%,rgba(255,255,255,.5) 66%,rgba(20,40,80,.08));box-shadow:inset 0 0 0 .75px rgba(20,40,80,.22),inset 0 -2px 3px rgba(20,40,80,.1);}
+html[data-ag-cs-theme=light] .tide-tubes em {background:linear-gradient(90deg,rgba(0,20,60,.16),transparent 34%,rgba(255,255,255,.22) 70%,rgba(0,20,60,.12)),linear-gradient(180deg,color-mix(in srgb,var(--tide-hue) 55%,white),var(--tide-hue));}

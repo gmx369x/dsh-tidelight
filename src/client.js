@@ -1,4 +1,4 @@
-// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
+// Modified for TideLight v1.2.0, 2026-12-26: English text, sidebar extras and the opening. See NOTICE.
 // Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 function StudioFrame({hero,children,mainField,sessionList,mainPerch,navigation}) {
   const p=usePrefs();
@@ -103,6 +103,7 @@ function apply(ctx) {
   },'Prism: composer pets');
   registerPrismInspector(ctx);
   ctx.effect(()=>installAppearance(ctx),'Prism: interface');
+  ctx.effect(()=>{openWithTide();return ()=>tideRiseStop?.();},'TideLight: opening');
   const register=(name,component,extra={})=>ctx.slots.inject(name,()=>ctx.slots.register({
     name,id:prismPackage+'/'+name,order:45,...extra
   },component));
@@ -118,7 +119,8 @@ function apply(ctx) {
     homeNavigation=navCtx.uiWorkspace;homeWorkspaces=navCtx.workspaces;
     return ()=>{homeNavigation=homeWorkspaces=undefined;};
   }));
-  const navigation={open:()=>homeNavigation && (id=>homeNavigation.openSession(id)),archived:()=>new Set(homeWorkspaces?.list.getSnapshot().archivedSessionIds)};
+  const navigation={open:()=>homeNavigation && (id=>homeNavigation.openSession(id)),archived:()=>new Set(homeWorkspaces?.list.getSnapshot().archivedSessionIds),
+    workspaces:()=>homeWorkspaces?.list.getSnapshot().items,home:()=>homeNavigation?.startSession()};
   register('conversation.input.left',Toolbar,{inject:id=>({...scope(id),lastSession,composerMotion,compactContext:async()=>{
     const session=ctx.sessions.binding(id)?.session;
     if(!session) throw Error('This chat is closed');
@@ -129,6 +131,7 @@ function apply(ctx) {
     const session=ctx.sessions.scope(id);
     return session && modelCommands?.popupFor(session).state.getSnapshot();
   }})});
+  register('sidebar.footer.action',SideTide,{inject:()=>({sessionList:ctx.sessions.list,navigation})});
   register('conversation.input.right',ContextVial);
   register('conversation.input.model.options',PrismEffort,{inject:scope});
   register('conversation.input.model.label',PrismModelLabel,{inject:scope});

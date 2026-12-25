@@ -13,9 +13,13 @@ TideLight is a modified version of [LumaTide 0.3.6](https://github.com/Xintao-H/
 - **English interface.** The home screen, settings, menus and messages are in English. Translation tools translate to English.
 - **Quick-start cards.** Click a card to fill the message box. It never sends for you. You can edit, add and remove cards.
 - **Clickable activity map.** Click a day to see its chats, then click a chat to open it.
+- **Breakable glass.** Click empty glass on the activity card to crack it, and again to break it. Each pane hides a second chart. Clicking a day still opens its chats.
+- **Opening animation.** A tide rises, a whale surfaces and blows, and the water drains away to show the app. It plays once when the app opens. Click or press a key to skip it.
+- **Livelier sidebar.** Aurora light that gathers beside the open chat, a strip showing your last 14 days, and project colours that match the home charts.
+- **Projects tab** with your chats per project.
 - **Recent chats tab** and a **day streak** on the home screen.
 - **Small touches.** A greeting that follows the time of day, cards that lean towards your pointer, and a whale that gives tips when you click it.
-- **Home settings.** Turn the cards, the tilt or the whole activity card off.
+- **Home settings.** Turn the cards, the tilt, the breakable glass, the activity card, the opening or any of the sidebar extras off.
 
 Everything else from LumaTide is still here: colour themes, aurora, ripples, pixel pets, the context meter and the effort slider.
 
@@ -49,6 +53,9 @@ Install from GitHub, not from your working folder. DSH links to a local folder, 
 | File | What it holds |
 |---|---|
 | `src/home-kit.js`, `src/home-kit.css` | Quick-start cards, tips, chat lists |
+| `src/break-glass.js`, `src/break-glass.css` | Breakable glass and the charts under it |
+| `src/tide-rise.js`, `src/tide-rise.css` | Opening animation |
+| `src/side-tide.js`, `src/side-tide.css` | Sidebar glow, activity strip and project colours |
 | `src/studio-home.js` | Home screen, activity map, trends |
 | `src/panel.js` | Settings |
 | `src/state.js` | Default settings and theme names |
@@ -64,4 +71,4 @@ Cards and settings are stored on your PC. TideLight sends text to your chosen mo
 
 - Obsidian Prism, the original work: Copyright (C) 2026 RMvdesi and contributors
 - LumaTide, the DSH version: Xintao-H
-- TideLight changes: 2026-12-25
+- TideLight changes: 2026-12-25 and 2026-12-26

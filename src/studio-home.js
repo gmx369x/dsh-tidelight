@@ -1,4 +1,4 @@
-// Modified for TideLight v1.0.0, 2026-12-25: English text, clickable days, recent chats and streak. See NOTICE.
+// Modified for TideLight v1.2.0, 2026-12-26: English text, clickable days, recent chats, streak, projects and breakable glass. See NOTICE.
 const homeRanges = [
   {id:'all', label:'All', days:0},
   {id:'30d', label:'30 days', days:30},
@@ -48,7 +48,7 @@ function studioHomeData(rows, workspace, range, today, archived) {
     const key=date && Number.isFinite(date.getTime()) ? homeLocalDay(date) : '';
     if (key && key<=end) {
       daily.set(key,(daily.get(key)||0)+1);
-      chats.push({id,key,date,title:session.displayTitle?.trim()||'Untitled chat',folder:homeFolder(cwd),archived:archived.has(id)});
+      chats.push({id,key,date,title:session.displayTitle?.trim()||'Untitled chat',folder:homeFolder(cwd),cwd:cwd||'',inRange:!start||key>=start,archived:archived.has(id)});
     }
     if ((start && (!key || key<start)) || (key && key>end)) continue;
     sessions++;
@@ -65,7 +65,7 @@ function studioHomeData(rows, workspace, range, today, archived) {
   }
   const peak=Math.max(1,...cells.map(c=>c.count));
   for (const cell of cells) cell.level=Math.ceil(5*cell.count/peak);
-  return {workspaces:[...workspaces].sort((a,b)=>a.localeCompare(b)),sessions,days:selectedDays.size,spaces:selectedSpaces.size,streak:homeStreak(daily,today),chats,cells};
+  return {workspaces:[...workspaces].sort((a,b)=>a.localeCompare(b)),sessions,days:selectedDays.size,spaces:selectedSpaces.size,streak:homeStreak(daily,today),chats,ranged:chats.filter(c=>c.inRange),cells};
 }
 
 function StudioHomeHeat({cells,day,onDay}) {
@@ -131,17 +131,20 @@ function StudioHomeTrend({cells,days}) {
 }
 
 function StudioHome({root,sessionList,navigation}) {
-  const rows=React.useSyncExternalStore(sessionList.subscribe,sessionList.getSnapshot).byId;
+  const rows=useChatRows(sessionList);
   const panel=React.useRef(null),options=usePrefs(),reduced=useReduced();
   React.useEffect(()=>{
     if (panel.current && options.rim && options.ambient>0 && options.motion && !reduced)
       return installSurfaceRim(panel.current,options,'mirror');
   },[root,options.rim,options.ambient,options.motion,reduced]);
-  const [tab,setTab]=React.useState('overview'),[rangeId,setRange]=React.useState('all'),[workspace,setWorkspace]=React.useState(''),[day,setDay]=React.useState(''),[tip,setTip]=React.useState(-1);
+  const [tab,setTab]=React.useState('overview'),[rangeId,setRange]=React.useState('all'),[workspace,setWorkspace]=React.useState(''),[day,setDay]=React.useState(''),[tip,setTip]=React.useState(-1),[faces,setFaces]=React.useState({});
   const hour=useHomeHour(), lively=options.motion && !reduced, openChat=navigation.open();
   const range=homeRanges.find(r=>r.id===rangeId);
   const todayKey=homeLocalDay(new Date());
   const data=React.useMemo(()=>studioHomeData(rows,workspace,range,new Date(),navigation.archived()),[rows,workspace,range,todayKey,navigation]);
+  const projects=React.useMemo(()=>homeProjects(data.chats),[data]);
+  const glass=id=>({enabled:options.breakGlass,lively,root,flipped:options.breakGlass && !!faces[id],onFlip:()=>setFaces(f=>({...f,[id]:!f[id]}))});
+  const weekdays=homeWeekdayStat(data.ranged),fortnight=homeFortnightStat(data.cells,data.streak);
   const sessionId=root.closest('[data-conversation-content]')?.dataset.conversationSession;
   const activeWorkspace=rows[sessionId]?.cwd;
   const tabButton=(id,label)=>h('button',{key:id,type:'button',className:'ag-cs-home-tab','data-tab':id,
@@ -160,18 +163,23 @@ function StudioHome({root,sessionList,navigation}) {
       options.homePanel && h('div',{className:'ag-cs-home-panel-seat'},
         h('div',{className:'ag-cs-home-panel','data-ag-cs-home-panel':'1',ref:panel},
           h('div',{className:'ag-cs-home-panel-head'},
-            h('div',{className:'ag-cs-home-head-left'},h('div',{className:'ag-cs-home-tabs',role:'group','aria-label':'Activity view'},tabButton('overview','Overview'),tabButton('trend','Trends'),tabButton('recent','Recent chats'))),
+            h('div',{className:'ag-cs-home-head-left'},h('div',{className:'ag-cs-home-tabs',role:'group','aria-label':'Activity view'},tabButton('overview','Overview'),tabButton('trend','Trends'),tabButton('projects','Projects'),tabButton('recent','Recent chats'))),
             h('div',{className:'ag-cs-home-head-right'},
               data.workspaces.length>0 && h('select',{className:'ag-cs-home-ws-select','data-ag-cs-ws-filter':'1','aria-label':'Filter by project',value:workspace,onChange:e=>setWorkspace(e.target.value)},
                 h('option',{value:''},'All projects'),data.workspaces.map(cwd=>h('option',{key:cwd,value:cwd,title:cwd},(cwd===activeWorkspace?'● ':'')+homeFolder(cwd)))),
               tab!=='recent' && h('div',{className:'ag-cs-home-ranges',role:'group','aria-label':'Date range'},homeRanges.map(r=>h('button',{key:r.id,type:'button',className:'ag-cs-home-range','data-range':r.id,
                 'data-active':rangeId===r.id?'':undefined,'aria-pressed':rangeId===r.id,onClick:()=>setRange(r.id)},r.label))))),
           tab==='overview' ? h(React.Fragment,null,
-            h('div',{className:'ag-cs-home-stats'},stat('sessions','Chats',data.sessions),stat('days','Active days',data.days),stat('workspaces','Projects',data.spaces),stat('streak','Day streak',data.streak)),
-            h(StudioHomeHeat,{cells:data.cells,day,onDay:date=>setDay(date===day?'':date)}),
-            day && h('div',{className:'tide-day'},h('div',{className:'tide-day-head'},h('strong',{role:'status'},homeDate(day)),h('button',{type:'button',className:'tide-link',onClick:()=>setDay('')},'Close')),
+            h('div',{className:'ag-cs-home-stats'},stat('sessions','Chats',data.sessions),h(GlassStat,{id:'days',...glass('days'),label:'Active days',value:data.days,backLabel:weekdays.label,summary:weekdays.summary,back:h(HomeMiniBars,weekdays)}),stat('workspaces','Projects',data.spaces),h(GlassStat,{id:'streak',...glass('streak'),label:'Day streak',value:data.streak,backLabel:fortnight.label,summary:fortnight.summary,back:h(HomeMiniBars,fortnight)})),
+            h(GlassPane,{key:'overview',...glass('overview'),titles:['Activity map','Time of day']},
+              h(StudioHomeHeat,{cells:data.cells,day,onDay:date=>setDay(date===day?'':date)}),h(HomeClock,{chats:data.ranged})),
+            day && !glass('overview').flipped && h('div',{className:'tide-day'},h('div',{className:'tide-day-head'},h('strong',{role:'status'},homeDate(day)),h('button',{type:'button',className:'tide-link',onClick:()=>setDay('')},'Close')),
               h(HomeChatList,{chats:data.chats.filter(c=>c.key===day),openChat,label:'Chats on '+homeDate(day),empty:'No chats on this day.'}))) :
-            tab==='recent' ? h(HomeChatList,{chats:data.chats.filter(c=>!c.archived && c.id!==sessionId).slice(0,8),openChat,label:'Recent chats',empty:'No chats yet. Your recent chats will appear here.'}) : h(StudioHomeTrend,{cells:data.cells,days:range.days}),
+            tab==='recent' ? h(HomeChatList,{chats:data.chats.filter(c=>!c.archived && c.id!==sessionId).slice(0,8),openChat,label:'Recent chats',empty:'No chats yet. Your recent chats will appear here.'}) :
+            tab==='projects' ? h(GlassPane,{key:'projects',...glass('projects'),titles:['Chats by project','Projects through the day']},
+              h(HomeProjectBars,{chats:data.ranged}),h(HomeFlow,{chats:data.ranged,projects})) :
+            h(GlassPane,{key:'trend',...glass('trend'),titles:['Chats over time',range.days?'Daily mix by project':'Weekly mix by project']},
+              h(StudioHomeTrend,{cells:data.cells,days:range.days}),h(HomeMix,{chats:data.chats,cells:data.cells,days:range.days,projects})),
           h('div',{className:'ag-cs-home-local-note','data-local-scope-note':'1'},
-            tab==='overview'?'Each chat counts on the day it was last updated. The map shows 26 weeks. Click a day to see its chats.':tab==='recent'?'Click a chat to open it.':'Each chat counts on the day it was last updated. Showing the last '+(range.days||30)+' days.'))))),root);
+            tab==='overview' && glass('overview').flipped || tab==='projects'?'Each chat counts once, at the time it was last updated.':tab==='trend' && glass('trend').flipped && !range.days?'Each chat counts on the day it was last updated. Showing 26 weeks.':tab==='overview'?'Each chat counts on the day it was last updated. The map shows 26 weeks. Click a day to see its chats.':tab==='recent'?'Click a chat to open it.':'Each chat counts on the day it was last updated. Showing the last '+(range.days||30)+' days.'))))),root);
 }

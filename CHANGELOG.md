@@ -1,5 +1,21 @@
 # TideLight changes
 
+## 1.2.0 (2026-12-26)
+
+- Opening animation. A tide rises under an aurora, a whale surfaces and blows, and the water drains away to show the app. It plays once when the app opens and lasts just under 3 seconds. Click or press a key to skip it. Light themes get a sunrise version.
+- Sidebar glow. Aurora light runs along the sidebar edge and gathers beside the open chat.
+- Activity strip. Your last 14 days and day streak at the bottom of the sidebar. Click it to go to the home screen.
+- Project colours. Chats and folders in the sidebar match the colours in the home charts.
+- New "Sidebar and opening" switches in the Home settings, with a "Play now" button for the opening.
+
+## 1.1.0 (2026-12-26)
+
+- Breakable glass on the activity card. Click empty glass once to crack it and again to break it. A different chart is underneath. Cracks heal after a few seconds. The Break button does it in one click.
+- Five new charts under the glass: time of day, weekly mix by project, projects through the day, busiest weekdays and the last 14 days.
+- New Projects tab.
+- The pixel pets jump when glass breaks.
+- New "Breakable glass" switch in the Home settings. With Motion off, the charts swap without any effect.
+
 ## 1.0.0 (2026-12-25)
 
 First version, based on LumaTide 0.3.6.

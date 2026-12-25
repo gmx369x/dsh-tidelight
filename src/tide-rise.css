@@ -1,0 +1,13 @@
+/* TideLight opening, written 2026-12-26. GPL-3.0-only. See NOTICE. */
+.tide-opening {position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;z-index:2147483647;
+  background:radial-gradient(120% 60% at 50% 104%,color-mix(in srgb,var(--ag-cs-accent,#669DF6) 20%,#04070d),#04070d 70%);cursor:default;}
+.tide-opening[data-light="1"] {background:radial-gradient(120% 70% at 50% 100%,#f3ddd0,#b9cfe6 75%);}
+.tide-opening[data-running] {background:none;}
+.tide-opening canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;}
+.tide-opening[data-running] canvas {opacity:1;}
+/* A quiet line of light while the graphics chip prepares the scene. */
+.tide-opening i {position:absolute;left:18%;right:18%;bottom:9%;height:2px;border-radius:2px;filter:blur(.6px);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ag-cs-accent,#669DF6) 80%,white),transparent);animation:tide-opening-wait .9s ease-out both;}
+.tide-opening[data-running] i {display:none;}
+@keyframes tide-opening-wait {from {opacity:0;transform:scaleX(.2);}}
+.tide-opening-control {display:flex;align-items:center;gap:10px;flex:none;}

@@ -1,10 +1,11 @@
 TideLight: modification notice
-Changed on 2026-12-25. TideLight 1.0.0 is a modified version of LumaTide 0.3.6
+Changed on 2026-12-25 and 2026-12-26. TideLight 1.2.0 is a modified version of LumaTide 0.3.6
 by Xintao-H (https://github.com/Xintao-H/dsh-lumatide), which is based on
 Obsidian Prism by RMvdesi (https://github.com/RMvdesi/obsidian-prism).
 Changed: interface text translated to English, home screen extended
-(src/home-kit.js, src/home-kit.css, src/studio-home.js), settings, build script
-and package identity. Files in src/, scripts/ and vendor/sidebar-studio.css were
+(src/home-kit.js, src/home-kit.css, src/break-glass.js, src/break-glass.css,
+src/tide-rise.js, src/tide-rise.css, src/side-tide.js, src/side-tide.css,
+src/studio-home.js), settings, build script and package identity. Files in src/, scripts/ and vendor/sidebar-studio.css were
 modified; the full list is in the git history. TideLight is not an official
 release of, or endorsed by, either project. Licence: GPL-3.0-only.
 
