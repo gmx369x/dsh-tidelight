@@ -1,3 +1,4 @@
+/* Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE. */
 /* DSH home and composer styles updated 2026-12-14. See NOTICE. */
 [data-content-phase=hero]:has(.prism-home-seat) {
   --prism-home-column:var(--_cm,48rem);
@@ -29,7 +30,7 @@
 }
 html[data-ag-cs-style] [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-card] [data-composer-placeholder] {font-size:0;}
 [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-placeholder]::after {
-  content:'描述任务或提出问题';font:400 14px/22px var(--font-sans);
+  content:'Describe a task or ask a question';font:400 14px/22px var(--font-sans);
 }
 html[data-prism-workspace=chat] .prism-home-seat {display:none;}
 @media (max-height:500px) {

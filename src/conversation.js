@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // DSH conversation integration updated 2026-12-14. See NOTICE.
 const turnSelector = '[data-chat-flow-kind="user"],[data-chat-flow-kind="steering"]';
 const reasoningSelector = '[data-variant="think"][data-expanded]';
@@ -59,13 +60,13 @@ function sourceText(row) {
 }
 async function modelAction(directory,task,text,signal) {
   const route = directory.store.getSnapshot().current;
-  if (!route?.provider || !route?.model) throw Error('请先在此会话中选择可用模型');
+  if (!route?.provider || !route?.model) throw Error('Choose an available model in this chat first');
   const result = await fetch(new URL(prismPackage+'/model',document.baseURI),{
     method:'POST',headers:{'content-type':'application/json'},signal,
     body:JSON.stringify({task,text,model:route.model,provider:route.provider})
   });
   const data = await result.json();
-  if (!result.ok || !data.text) throw Error(data.error || '模型调用失败');
+  if (!result.ok || !data.text) throw Error(data.error || 'The model request failed');
   return data.text;
 }
 function watchTranscript(root, directory, options) {
@@ -87,12 +88,12 @@ function watchTranscript(root, directory, options) {
   };
   function fold(pre) {
     if (!options.fold || added.has(pre) || pre.textContent.split('\n',48).length < 48) return;
-    const control=button('收起代码','prism-code-control');
+    const control=button('Collapse code','prism-code-control');
     control.setAttribute('aria-expanded','true');
     control.onclick=()=>{
       pre.toggleAttribute('data-prism-collapsed');
       const closed=pre.hasAttribute('data-prism-collapsed');
-      control.textContent=closed?'展开完整代码':'收起代码'; control.setAttribute('aria-expanded',String(!closed));
+      control.textContent=closed?'Show all code':'Collapse code'; control.setAttribute('aria-expanded',String(!closed));
     };
     pre.after(control);
     added.set(pre,()=>{control.remove();pre.removeAttribute('data-prism-collapsed');});
@@ -108,9 +109,9 @@ function watchTranscript(root, directory, options) {
     result.className='prism-translation ag-prism-thought-body';
     result.setAttribute('aria-live','polite');
     const actions=document.createElement('div');actions.className='prism-thought-actions';
-    const control=button('译为中文','prism-text-action');
-    const raw=button('原文','prism-text-action ag-prism-thought-raw-toggle');
-    const refresh=button('重新转译','prism-text-action ag-prism-thought-retranslate-btn');
+    const control=button('Translate to English','prism-text-action');
+    const raw=button('Original','prism-text-action ag-prism-thought-raw-toggle');
+    const refresh=button('Translate again','prism-text-action ag-prism-thought-retranslate-btn');
     actions.append(control,raw,refresh);box.append(result,actions);initialSource.before(box);
 
     let preferred=prefs.thoughtView, rawOverride=null, showTranslation=true;
@@ -126,10 +127,10 @@ function watchTranscript(root, directory, options) {
       const content=failure || (translated?value.text:'');
       if(result.textContent!==content)result.textContent=content;
       control.disabled=busy;
-      const caption=busy?'翻译中…':failure?'重试翻译':!hasTranslation?'译为中文':!showTranslation?'显示译文':preferred==='immersive'?'只看原文':'收起译文';
+      const caption=busy?'Translating…':failure?'Try again':!hasTranslation?'Translate to English':!showTranslation?'Show translation':preferred==='immersive'?'Original only':'Hide translation';
       if(control.textContent!==caption)control.textContent=caption;
       raw.hidden=!translated;raw.setAttribute('aria-pressed',String(withRaw));
-      const rawLabel=withRaw?'收起原文':'原文';
+      const rawLabel=withRaw?'Hide original':'Original';
       if(raw.textContent!==rawLabel)raw.textContent=rawLabel;
       refresh.hidden=!hasTranslation;refresh.disabled=busy;
     };

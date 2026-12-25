@@ -1,5 +1,6 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
-function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
+function StudioFrame({hero,children,mainField,sessionList,mainPerch,navigation}) {
   const p=usePrefs();
   const [content,setContent]=React.useState(null);
   const locate=React.useCallback(node=>setContent(node?.closest('[data-conversation-content]')||null),[]);
@@ -15,11 +16,11 @@ function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
     return ()=>{holder.remove();setMount(null);};
   },[hero,content,p.theme==='host']);
   return h(React.Fragment,null,h('span',{hidden:true,ref:locate}),children,
-    hero && mount && h(StudioHome,{root:mount,sessionList}),
+    hero && mount && h(StudioHome,{root:mount,sessionList,navigation}),
     content && h(Mascots,{root:content,mainPerch,options:p}),
     content && h(Field,{root:content,options:p,mainField}));
 }
-function Toolbar({useSession,useProjection,useChat,prismSession,directory,renameTitle,available,readCommandPopup,compactContext,lastSession,composerMotion}) {
+function Toolbar({useSession,useProjection,useChat,prismSession,directory,renameTitle,available,readCommandPopup,compactContext,lastSession,composerMotion,useInput,inputActions}) {
   const p=usePrefs(), reduced=useReduced(), marker=React.useRef(null);
   const [root,setRoot]=React.useState(null),[phase,setPhase]=React.useState(''),[panel,setPanel]=React.useState(null);
   const [lastMode,setMode]=React.useState(()=>localStorage.getItem(storageNamespace+'/workspace-mode')==='chat'?'chat':'code');
@@ -77,6 +78,7 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
   React.useEffect(()=>bindPrismConversationNavigation(root,setMenu),[root,prismSession]);
   return h(React.Fragment,null,h('span',{className:'prism-toolbar','aria-hidden':true,ref:marker},
     h(ComposerEffects,{marker,options:p,reduced:reduced||!p.motion})),
+    root&&phase==='hero'&&h(HomeComposerLink,{root,useInput,inputActions}),
     root&&h(PrismInspector,{root}),
     root&&h(PrismOutlineRail,{root,active:mode==='code' && phase==='active'}),
     root&&mode==='code'&&h(OpticalCaret,{root,enabled:p.smoothCaret&&!reduced&&p.motion}),
@@ -111,12 +113,18 @@ function apply(ctx) {
     modelCommands=commandCtx.commandUi;
     return ()=>{modelCommands=undefined;};
   }));
+  let homeNavigation, homeWorkspaces;
+  ctx.inject(['uiWorkspace','workspaces'],navCtx=>navCtx.effect(()=>{
+    homeNavigation=navCtx.uiWorkspace;homeWorkspaces=navCtx.workspaces;
+    return ()=>{homeNavigation=homeWorkspaces=undefined;};
+  }));
+  const navigation={open:()=>homeNavigation && (id=>homeNavigation.openSession(id)),archived:()=>new Set(homeWorkspaces?.list.getSnapshot().archivedSessionIds)};
   register('conversation.input.left',Toolbar,{inject:id=>({...scope(id),lastSession,composerMotion,compactContext:async()=>{
     const session=ctx.sessions.binding(id)?.session;
-    if(!session) throw Error('此会话已关闭');
+    if(!session) throw Error('This chat is closed');
     const result=await session.command('/compact');
-    if(!result.ok) throw Error(result.error?.message || '压缩上下文失败');
-    if(!result.value.matched) throw Error('此会话无法使用 /compact');
+    if(!result.ok) throw Error(result.error?.message || 'Could not compact the context');
+    if(!result.value.matched) throw Error('This chat cannot use /compact');
   },readCommandPopup:()=>{
     const session=ctx.sessions.scope(id);
     return session && modelCommands?.popupFor(session).state.getSnapshot();
@@ -125,6 +133,6 @@ function apply(ctx) {
   register('conversation.input.model.options',PrismEffort,{inject:scope});
   register('conversation.input.model.label',PrismModelLabel,{inject:scope});
   register('settings.general.item',SettingsPanel);
-  register('conversation.hero.frame',StudioFrame,{inject:()=>({mainField,sessionList:ctx.sessions.list,mainPerch})});
-  register('conversation.session.header.utilities',()=>h('button',{className:'prism-rail-button',type:'button',title:'会话大纲','aria-label':'会话大纲',onClick:()=>emitPanel('outline')},modeIcon('list')));
+  register('conversation.hero.frame',StudioFrame,{inject:()=>({mainField,sessionList:ctx.sessions.list,mainPerch,navigation})});
+  register('conversation.session.header.utilities',()=>h('button',{className:'prism-rail-button',type:'button',title:'Chat outline','aria-label':'Chat outline',onClick:()=>emitPanel('outline')},modeIcon('list')));
 }

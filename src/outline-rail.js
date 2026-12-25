@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // DSH session-tree binding for the upstream hover navigator. Adapted 2026-11-25.
 function PrismOutlineRail({root,active}) {
   const [row,setRow] = React.useState(null), [position,setPosition] = React.useState(null);
@@ -80,19 +81,19 @@ function PrismOutlineRail({root,active}) {
   }
   return h(React.Fragment,null,
     createPortal(h('button',{type:'button',className:'ag-cs-nav-outline-trigger prism-outline-trigger',ref:trigger,
-      'aria-label':'悬浮会话大纲','aria-haspopup':'dialog','aria-expanded':!!position,'aria-controls':position?id:undefined,
+      'aria-label':'Floating chat outline','aria-haspopup':'dialog','aria-expanded':!!position,'aria-controls':position?id:undefined,
       onPointerEnter:()=>open(),onFocus:()=>{if(!restore.current)open();},onBlur:blur,
       onPointerDown:e=>e.stopPropagation(),onClick:e=>{e.stopPropagation();open(e.detail===0);},
       onKeyDown:e=>{if(['ArrowDown','Enter',' ','Tab'].includes(e.key)&&!e.shiftKey){e.preventDefault();e.stopPropagation();open(true);}}
     },'☰'),row),
-    position && createPortal(h('aside',{id,ref:popup,className:'ag-cs-nav-outline-popover prism-outline-rail',role:'dialog','aria-label':'本会话大纲',
+    position && createPortal(h('aside',{id,ref:popup,className:'ag-cs-nav-outline-popover prism-outline-rail',role:'dialog','aria-label':'Outline of this chat',
       style:{...position,maxHeight:'min(368px,calc(100vh - '+(position.top+8)+'px))'},
       onPointerEnter:()=>clearTimeout(timer.current),onPointerLeave:delay,onFocus:()=>clearTimeout(timer.current),onBlur:blur},
-      h('div',{className:'ag-cs-nav-outline-head'},h('span',{className:'ag-cs-nav-outline-title'},'会话大纲 · '+turns.length)),
-      h('input',{className:'ag-cs-nav-outline-search',type:'search',ref:search,placeholder:'搜索本会话…','aria-label':'筛选大纲',value:query,
+      h('div',{className:'ag-cs-nav-outline-head'},h('span',{className:'ag-cs-nav-outline-title'},'Chat outline · '+turns.length)),
+      h('input',{className:'ag-cs-nav-outline-search',type:'search',ref:search,placeholder:'Search this chat…','aria-label':'Filter outline',value:query,
         onChange:e=>setQuery(e.target.value),onKeyDown:e=>{if(e.key==='Enter'&&filtered.length){e.preventDefault();jump(filtered[0]);}
         if(e.key==='ArrowDown'){e.preventDefault();popup.current?.querySelector('.ag-cs-nav-outline-item')?.focus();}}}),
       h('div',{className:'ag-cs-nav-outline-list'},filtered.length ? filtered.map(turn=>h('button',{type:'button',key:turn.key,className:'ag-cs-nav-outline-item',
         title:turn.title,onClick:()=>jump(turn)},h('span',{className:'ag-cs-nav-outline-num'},'#'+turn.number),h('span',{className:'ag-cs-nav-outline-text'},turn.title)))
-        : h('div',{className:'ag-cs-nav-outline-empty'},turns.length?'没有匹配的提问':'当前尚无已加载的提问'))),document.body));
+        : h('div',{className:'ag-cs-nav-outline-empty'},turns.length?'No matching questions':'No questions loaded yet'))),document.body));
 }

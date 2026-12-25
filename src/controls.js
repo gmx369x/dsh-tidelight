@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 function PrismWaterColumn({pressure,running,reduced,theme,accent}) {
   const ratio = progress(pressure);
@@ -43,9 +44,9 @@ function PrismWaterColumn({pressure,running,reduced,theme,accent}) {
     new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(capacity) : '—';
   return h(React.Fragment,null,
     h('div',{className:'prism-column-head'},h('span',null,capacityText),h('strong',null,ratio === null ? '—' : (ratio*100).toFixed(1)+'%')),
-    ratio === null ? h('div',{className:'prism-column-empty','aria-label':'暂无上下文读数'},h('i')) :
-      h('canvas',{ref:canvas,width:96,height:220,'aria-label':'可触摸的上下文试管'}),
-    h('div',{className:'prism-column-foot'},ratio === null ? '暂无读数' : running ? 'STREAMING' : 'IDLE'));
+    ratio === null ? h('div',{className:'prism-column-empty','aria-label':'No context reading yet'},h('i')) :
+      h('canvas',{ref:canvas,width:96,height:220,'aria-label':'Interactive context meter'}),
+    h('div',{className:'prism-column-foot'},ratio === null ? 'No reading' : running ? 'STREAMING' : 'IDLE'));
 }
 
 function Vial({pressure,running,reduced,theme}) {
@@ -81,11 +82,11 @@ function Vial({pressure,running,reduced,theme}) {
     if (ratio >= .85) button.current?.closest('[data-composer-card]')?.dispatchEvent(new Event('prism-vial-high'));
   },[ratio >= .85]);
   return h(React.Fragment,null,
-    h('button',{ref:button,className:'prism-context-chip',type:'button',title:'上下文窗口',
-      'aria-label':ratio === null ? '上下文窗口，暂无读数' : '上下文占用 '+percent,'aria-controls':id,
+    h('button',{ref:button,className:'prism-context-chip',type:'button',title:'Context window',
+      'aria-label':ratio === null ? 'Context window, no reading yet' : 'Context used '+percent,'aria-controls':id,
       'aria-expanded':open,popoverTarget:id},
       h('i',{'aria-hidden':'true',style:{'--prism-used-angle':(360*(ratio ?? 0))+'deg'}}),h('strong',null,percent)),
-    createPortal(h('section',{popover:'auto',role:'region','aria-label':'上下文窗口',id,ref:panel,
+    createPortal(h('section',{popover:'auto',role:'region','aria-label':'Context window',id,ref:panel,
       className:'prism-context-popover'},open && h(PrismWaterColumn,{pressure,running,reduced,theme,accent})),document.body));
 }
 
@@ -160,7 +161,7 @@ function Mascots({root,mainPerch,options}) {
       if(!perch.host){
         const host=document.createElement('div');
         host.className='ag-cs-crab ag-cs-dual-stage prism-companions';
-        host.setAttribute('aria-label','像素伙伴');
+        host.setAttribute('aria-label','Pixel pets');
         perch.host=host;
       }
       card.append(perch.host);

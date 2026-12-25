@@ -1,3 +1,19 @@
+# TideLight changes
+
+## 1.0.0 (2026-12-25)
+
+First version, based on LumaTide 0.3.6.
+
+- Translated the interface to English. Translation tools now translate to English.
+- Added quick-start cards, a clickable activity map, recent chats, a day streak, a time-of-day greeting and tips.
+- Added a Home tab in the settings.
+- Replaced the preview pictures.
+- Renamed the package to `dsh-tidelight`. Settings from LumaTide carry over.
+
+---
+
+The original LumaTide change log follows, unchanged.
+
 # LumaTide · 光汐 版本说明
 
 ## v0.3.6 · 2026-12-14

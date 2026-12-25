@@ -1,7 +1,8 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text, clickable days, recent chats and streak. See NOTICE.
 const homeRanges = [
-  {id:'all', label:'全部', days:0},
-  {id:'30d', label:'30 天', days:30},
-  {id:'7d', label:'7 天', days:7}
+  {id:'all', label:'All', days:0},
+  {id:'30d', label:'30 days', days:30},
+  {id:'7d', label:'7 days', days:7}
 ];
 const {FISH_LOGO_PATH:deepSeekMarkPath,FISH_LOGO_VIEWBOX:deepSeekMarkBox}=require('@deepseek-ai/dsh-client-ui-primitives');
 
@@ -20,19 +21,35 @@ function homeDayOffset(date, offset) {
   day.setDate(day.getDate()+offset);
   return day;
 }
-function studioHomeData(rows, workspace, range, today) {
+const homeFolder=cwd=>cwd ? cwd.split(/[\\/]/).filter(Boolean).pop()||cwd : '';
+const homeChats=n=>n+(n===1?' chat':' chats');
+function homeDate(key) {
+  const [y,m,d]=key.split('-').map(Number);
+  return new Date(y,m-1,d).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+// Counts back from today. A quiet today does not end the streak until tomorrow.
+function homeStreak(daily,today) {
+  let offset=daily.has(homeLocalDay(today))?0:-1, streak=0;
+  while(daily.has(homeLocalDay(homeDayOffset(today,offset)))) {streak++;offset--;}
+  return streak;
+}
+function studioHomeData(rows, workspace, range, today, archived) {
   const end=homeLocalDay(today);
   const start=range.days ? homeLocalDay(homeDayOffset(today,1-range.days)) : '';
   const workspaces=new Set(), selectedSpaces=new Set(), selectedDays=new Set(), daily=new Map();
+  const chats=[];
   let sessions=0;
-  for (const session of Object.values(rows)) {
+  for (const [id,session] of Object.entries(rows)) {
     if (!session || session.parentId || session.origin==='subagent') continue;
     const cwd=session.cwd;
     if (cwd) workspaces.add(cwd);
     if (session.blank || (workspace && cwd!==workspace)) continue;
     const date=session.updatedAt ? new Date(session.updatedAt) : null;
     const key=date && Number.isFinite(date.getTime()) ? homeLocalDay(date) : '';
-    if (key && key<=end) daily.set(key,(daily.get(key)||0)+1);
+    if (key && key<=end) {
+      daily.set(key,(daily.get(key)||0)+1);
+      chats.push({id,key,date,title:session.displayTitle?.trim()||'Untitled chat',folder:homeFolder(cwd),archived:archived.has(id)});
+    }
     if ((start && (!key || key<start)) || (key && key>end)) continue;
     sessions++;
     if (key) selectedDays.add(key);
@@ -40,6 +57,7 @@ function studioHomeData(rows, workspace, range, today) {
   }
   const earliest=homeDayOffset(today,1-26*7);
   earliest.setDate(earliest.getDate()-earliest.getDay());
+  chats.sort((a,b)=>b.date-a.date);
   const cells=[];
   for (const d=new Date(earliest); homeLocalDay(d)<=end; d.setDate(d.getDate()+1)) {
     const date=homeLocalDay(d);
@@ -47,10 +65,10 @@ function studioHomeData(rows, workspace, range, today) {
   }
   const peak=Math.max(1,...cells.map(c=>c.count));
   for (const cell of cells) cell.level=Math.ceil(5*cell.count/peak);
-  return {workspaces:[...workspaces].sort((a,b)=>a.localeCompare(b)),sessions,days:selectedDays.size,spaces:selectedSpaces.size,cells};
+  return {workspaces:[...workspaces].sort((a,b)=>a.localeCompare(b)),sessions,days:selectedDays.size,spaces:selectedSpaces.size,streak:homeStreak(daily,today),chats,cells};
 }
 
-function StudioHomeHeat({cells}) {
+function StudioHomeHeat({cells,day,onDay}) {
   const ref=React.useRef(null),tip=React.useRef(null);
   const [focus,setFocus]=React.useState(cells.length-1);
   function present(cell) {
@@ -64,27 +82,28 @@ function StudioHomeHeat({cells}) {
   }
   function hide() { if(tip.current) delete tip.current.dataset.shown; }
   function navigate(event,index) {
-    const keys={ArrowUp:index-1,ArrowDown:index+1,ArrowLeft:index-7,ArrowRight:index+7,Home:0,End:cells.length-1};
+    const keys={ArrowUp:index-1,ArrowDown:index+1,ArrowLeft:index-7,ArrowRight:index+7,Home:0,End:cells.length-1,Enter:index,' ':index};
     if (event.key==='Escape') { hide(); return; }
     if (!(event.key in keys)) return;
     event.preventDefault();
+    if (event.key==='Enter' || event.key===' ') { onDay(cells[index].date); return; }
     const next=Math.min(cells.length-1,Math.max(0,keys[event.key]));
     ref.current.children[next]?.focus();
   }
-  return h('div',{className:'ag-cs-home-heat',ref,'data-local-only':'1',role:'group','aria-label':'近 26 周的会话更新，使用方向键浏览日期',
+  return h('div',{className:'ag-cs-home-heat',ref,'data-local-only':'1',role:'group','aria-label':'Chat activity for the last 26 weeks. Use the arrow keys to move between days and Enter to see that day’s chats.',
     onMouseLeave:()=>{const current=ref.current?.ownerDocument.activeElement;if(current?.classList.contains('ag-cs-home-heat-cell') && ref.current.contains(current)) present(current);else hide();}},
     cells.map(({date,count,level},i)=>{
-      const label=date+' · '+count+' 个会话最近更新';
-      return h('span',{key:date,className:'ag-cs-home-heat-cell','data-level':level,'data-tip':label,role:'img','aria-label':label,
+      const label=homeDate(date)+' · '+homeChats(count);
+      return h('span',{key:date,className:'ag-cs-home-heat-cell','data-level':level,'data-tip':label,role:'button','aria-pressed':day===date,'aria-label':label,
         tabIndex:i===Math.min(focus,cells.length-1)?0:-1,onFocus:e=>{setFocus(i);present(e.currentTarget);},onBlur:hide,
-        onMouseEnter:e=>present(e.currentTarget),onClick:e=>{e.currentTarget.focus();present(e.currentTarget);},onKeyDown:e=>navigate(e,i)});
+        onMouseEnter:e=>present(e.currentTarget),onClick:e=>{e.currentTarget.focus();present(e.currentTarget);onDay(date);},onKeyDown:e=>navigate(e,i)});
     }),h('span',{className:'ag-cs-home-heat-hint',ref:tip,'aria-hidden':true}));
 }
 
 function StudioHomeTrend({cells,days}) {
   const columns=cells.slice(-(days||30));
   const peak=Math.max(...columns.map(c=>c.count));
-  if (!peak) return h('div',{className:'ag-cs-home-models-empty'},'这段时间还没有会话更新');
+  if (!peak) return h('div',{className:'ag-cs-home-models-empty'},'No chat activity in this period');
   const step=Math.max(1,Math.ceil(peak/4)), top=Math.ceil(peak/step)*step;
   const pct=(v)=>100*v/top+'%';
   const points=columns.map((c,i)=>[(i+.5)*1000/columns.length,Math.max(2,160-160*c.count/top)]);
@@ -97,11 +116,11 @@ function StudioHomeTrend({cells,days}) {
   const peakIndex=columns.findIndex(c=>c.count===peak);
   const axisIndices=[0,Math.floor((columns.length-1)/2),columns.length-1];
   const ticks=Array.from({length:top/step+1},(_,i)=>i*step);
-  const trendLabel='近 '+columns.length+' 天的会话更新，最高为 '+columns[peakIndex].date+' 的 '+peak+' 个会话';
+  const trendLabel='Chat activity for the last '+columns.length+' days. Busiest day: '+homeDate(columns[peakIndex].date)+' with '+homeChats(peak);
   return h('div',{className:'ag-cs-home-chart',role:'group','aria-label':trendLabel},
     h('div',{className:'ag-cs-home-chart-plot'},
       ticks.map(n=>h('span',{key:n,className:'ag-cs-home-chart-tick',style:{bottom:pct(n)}},n)),
-      h('div',{className:'ag-cs-home-chart-bars'},columns.map(c=>h('span',{key:c.date,className:'ag-cs-home-chart-col',title:c.date+' · '+c.count+' 个会话',style:{height:pct(c.count)}},
+      h('div',{className:'ag-cs-home-chart-bars'},columns.map(c=>h('span',{key:c.date,className:'ag-cs-home-chart-col',title:homeDate(c.date)+' · '+homeChats(c.count),style:{height:pct(c.count)}},
         h('span',{className:'ag-cs-home-chart-seg','data-color':'0',style:{height:'100%'}})))),
       h('svg',{className:'ag-cs-home-chart-svg',viewBox:'0 0 1000 160',preserveAspectRatio:'none','aria-hidden':true},
         ticks.map(n=>h('line',{key:n,className:'ag-cs-home-chart-grid',x1:0,y1:160-n/top*160,x2:1000,y2:160-n/top*160,vectorEffect:'non-scaling-stroke'})),
@@ -111,39 +130,48 @@ function StudioHomeTrend({cells,days}) {
     h('div',{className:'ag-cs-home-chart-axis'},axisIndices.map((i,j)=>h('span',{key:i,className:'ag-cs-home-chart-label',style:{left:j*50+'%',transform:'translateX(-'+j*50+'%)'}},columns[i].date.slice(5)))));
 }
 
-function StudioHome({root,sessionList}) {
+function StudioHome({root,sessionList,navigation}) {
   const rows=React.useSyncExternalStore(sessionList.subscribe,sessionList.getSnapshot).byId;
   const panel=React.useRef(null),options=usePrefs(),reduced=useReduced();
   React.useEffect(()=>{
     if (panel.current && options.rim && options.ambient>0 && options.motion && !reduced)
       return installSurfaceRim(panel.current,options,'mirror');
   },[root,options.rim,options.ambient,options.motion,reduced]);
-  const [tab,setTab]=React.useState('overview'),[rangeId,setRange]=React.useState('all'),[workspace,setWorkspace]=React.useState('');
+  const [tab,setTab]=React.useState('overview'),[rangeId,setRange]=React.useState('all'),[workspace,setWorkspace]=React.useState(''),[day,setDay]=React.useState(''),[tip,setTip]=React.useState(-1);
+  const hour=useHomeHour(), lively=options.motion && !reduced, openChat=navigation.open();
   const range=homeRanges.find(r=>r.id===rangeId);
   const todayKey=homeLocalDay(new Date());
-  const data=React.useMemo(()=>studioHomeData(rows,workspace,range,new Date()),[rows,workspace,range,todayKey]);
+  const data=React.useMemo(()=>studioHomeData(rows,workspace,range,new Date(),navigation.archived()),[rows,workspace,range,todayKey,navigation]);
   const sessionId=root.closest('[data-conversation-content]')?.dataset.conversationSession;
   const activeWorkspace=rows[sessionId]?.cwd;
   const tabButton=(id,label)=>h('button',{key:id,type:'button',className:'ag-cs-home-tab','data-tab':id,
     'data-active':tab===id?'':undefined,'aria-pressed':tab===id,onClick:()=>setTab(id)},label);
-  const stat=(id,label,value)=>h('div',{className:'ag-cs-home-stat','data-stat':id},h('span',{className:'ag-cs-home-stat-label'},label),h('span',{className:'ag-cs-home-stat-value'},value.toLocaleString()));
-  return createPortal(h('section',{className:'prism-studio-hero','aria-label':'Studio 工作区'},
+  const stat=(id,label,value)=>h('div',{className:'ag-cs-home-stat','data-stat':id},h('span',{className:'ag-cs-home-stat-label'},label),h('span',{className:'ag-cs-home-stat-value'},h(HomeCount,{value,animate:lively})));
+  return createPortal(h('section',{className:'prism-studio-hero','aria-label':'Home'},
     h('div',{className:'prism-studio-inner'},
       h('div',{'data-testid':'home-greeting'},
-        h(DeepSeekMark,{className:'home-greeting-mark'}),
-        h('h1',{className:'home-greeting-title'},'接下来做什么？')),
-      h('div',{className:'ag-cs-home-panel-seat'},
+        h('button',{type:'button',className:'tide-mark','aria-label':'Show a tip',title:'Show a tip',onClick:e=>{
+          setTip(i=>(i+1)%homeTips.length);
+          if(lively) e.currentTarget.animate([{transform:'none'},{transform:'translateY(-7px) rotate(-14deg)'},{transform:'translateY(1px) rotate(5deg)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.3,1.4,.5,1)'});
+        }},h(DeepSeekMark,{className:'home-greeting-mark'})),
+        h('h1',{className:'home-greeting-title'},homeGreeting(hour)+'. What’s next?')),
+      tip>=0 && h('p',{className:'tide-tip',role:'status',key:tip},homeTips[tip]),
+      options.quickStarts && h(QuickStarts,{root,tilt:options.cardTilt && lively}),
+      options.homePanel && h('div',{className:'ag-cs-home-panel-seat'},
         h('div',{className:'ag-cs-home-panel','data-ag-cs-home-panel':'1',ref:panel},
           h('div',{className:'ag-cs-home-panel-head'},
-            h('div',{className:'ag-cs-home-head-left'},h('div',{className:'ag-cs-home-tabs',role:'group','aria-label':'会话活动视图'},tabButton('overview','概览'),tabButton('trend','趋势'))),
+            h('div',{className:'ag-cs-home-head-left'},h('div',{className:'ag-cs-home-tabs',role:'group','aria-label':'Activity view'},tabButton('overview','Overview'),tabButton('trend','Trends'),tabButton('recent','Recent chats'))),
             h('div',{className:'ag-cs-home-head-right'},
-              data.workspaces.length>0 && h('select',{className:'ag-cs-home-ws-select','data-ag-cs-ws-filter':'1','aria-label':'工作区筛选',value:workspace,onChange:e=>setWorkspace(e.target.value)},
-                h('option',{value:''},'全部项目'),data.workspaces.map(cwd=>h('option',{key:cwd,value:cwd,title:cwd},(cwd===activeWorkspace?'● ':'')+(cwd.split(/[\\/]/).filter(Boolean).pop()||cwd)))),
-              h('div',{className:'ag-cs-home-ranges',role:'group','aria-label':'日期范围'},homeRanges.map(r=>h('button',{key:r.id,type:'button',className:'ag-cs-home-range','data-range':r.id,
+              data.workspaces.length>0 && h('select',{className:'ag-cs-home-ws-select','data-ag-cs-ws-filter':'1','aria-label':'Filter by project',value:workspace,onChange:e=>setWorkspace(e.target.value)},
+                h('option',{value:''},'All projects'),data.workspaces.map(cwd=>h('option',{key:cwd,value:cwd,title:cwd},(cwd===activeWorkspace?'● ':'')+homeFolder(cwd)))),
+              tab!=='recent' && h('div',{className:'ag-cs-home-ranges',role:'group','aria-label':'Date range'},homeRanges.map(r=>h('button',{key:r.id,type:'button',className:'ag-cs-home-range','data-range':r.id,
                 'data-active':rangeId===r.id?'':undefined,'aria-pressed':rangeId===r.id,onClick:()=>setRange(r.id)},r.label))))),
           tab==='overview' ? h(React.Fragment,null,
-            h('div',{className:'ag-cs-home-stats'},stat('sessions','会话数',data.sessions),stat('days','活跃天数',data.days),stat('workspaces','活跃工作区',data.spaces)),
-            h(StudioHomeHeat,{cells:data.cells})) : h(StudioHomeTrend,{cells:data.cells,days:range.days}),
+            h('div',{className:'ag-cs-home-stats'},stat('sessions','Chats',data.sessions),stat('days','Active days',data.days),stat('workspaces','Projects',data.spaces),stat('streak','Day streak',data.streak)),
+            h(StudioHomeHeat,{cells:data.cells,day,onDay:date=>setDay(date===day?'':date)}),
+            day && h('div',{className:'tide-day'},h('div',{className:'tide-day-head'},h('strong',{role:'status'},homeDate(day)),h('button',{type:'button',className:'tide-link',onClick:()=>setDay('')},'Close')),
+              h(HomeChatList,{chats:data.chats.filter(c=>c.key===day),openChat,label:'Chats on '+homeDate(day),empty:'No chats on this day.'}))) :
+            tab==='recent' ? h(HomeChatList,{chats:data.chats.filter(c=>!c.archived && c.id!==sessionId).slice(0,8),openChat,label:'Recent chats',empty:'No chats yet. Your recent chats will appear here.'}) : h(StudioHomeTrend,{cells:data.cells,days:range.days}),
           h('div',{className:'ag-cs-home-local-note','data-local-scope-note':'1'},
-            tab==='overview'?'按本地会话的最近更新时间统计。热图显示近 26 周。':'按本地会话的最近更新时间统计，图中显示近 '+(range.days||30)+' 天。'))))),root);
+            tab==='overview'?'Each chat counts on the day it was last updated. The map shows 26 weeks. Click a day to see its chats.':tab==='recent'?'Click a chat to open it.':'Each chat counts on the day it was last updated. Showing the last '+(range.days||30)+' days.'))))),root);
 }

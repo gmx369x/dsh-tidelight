@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // Obsidian Prism v1.0.8-beta.2, settings-panel.js: original HD-2D casting stage.
 // DSH adaptation, 2026-11-25. Use the bundled mascot rig and injected WebGL renderer.
 const prismCastingStage = (() => {
@@ -1128,21 +1129,21 @@ const prismCastingStage = (() => {
 })();
 
 const prismStageLabels = {
-  "mascotRosterTitle": "自定义上场阵容",
-  "mascotRosterCount": "主宠 {n}/4",
-  "mascotRosterMinis": "+3 迷你蟹",
-  "mascotSpeciesCrab": "Claude 蟹",
-  "mascotSpeciesCat": "Gemini 猫",
-  "mascotSpeciesDragon": "GPT 白龙",
-  "mascotSpeciesWhale": "DeepSeek 蓝鲸",
-  "mascotStageOpenBtn": "打开桌宠选角舞台",
-  "mascotStageTitle": "桌宠选角舞台",
-  "mascotStageBackBtn": "返回设置",
-  "mascotStageHint": "点击酒馆舞台角色或下方阵营名牌点亮/熄灯聚光灯，移动指针体验 3D 视差",
-  "mascotStagePresetDual": "双宠经典",
-  "mascotStagePresetQuad": "四宠同台",
-  "mascotStagePresetOff": "全员休息",
-  "mascotStageMinisSlot": "迷你小蟹角",
-  "mascotStageActiveOn": "在场中",
-  "mascotStageActiveOff": "休息中"
+  "mascotRosterTitle": "Your pets",
+  "mascotRosterCount": "Pets {n}/4",
+  "mascotRosterMinis": "+3 mini crabs",
+  "mascotSpeciesCrab": "Claude crab",
+  "mascotSpeciesCat": "Gemini cat",
+  "mascotSpeciesDragon": "GPT dragon",
+  "mascotSpeciesWhale": "Blue whale",
+  "mascotStageOpenBtn": "Open the pet stage",
+  "mascotStageTitle": "Pet stage",
+  "mascotStageBackBtn": "Back to settings",
+  "mascotStageHint": "Click a pet or its name badge to switch its spotlight. Move the pointer to shift the 3D view.",
+  "mascotStagePresetDual": "Classic pair",
+  "mascotStagePresetQuad": "All four",
+  "mascotStagePresetOff": "Everyone rests",
+  "mascotStageMinisSlot": "Mini crabs",
+  "mascotStageActiveOn": "On stage",
+  "mascotStageActiveOff": "Resting"
 };

@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // DSH model-directory binding for Obsidian Prism's model glyphs, starfield and cut crystal.
 // Modified 2026-12-14. The picker lists the models returned by the active DSH provider.
 function usePrismDirectory(directory) {
@@ -178,7 +179,7 @@ function PrismReasoningRow({model, route, locked, pending, onSelect, preview}) {
         seat:{_read:() => latest.current, selectEffort:level => latest.current.onSelect(level.routeValue)},
         onVisualRatio:p => { fill.current=p; crystal.current?.refresh(); }
       });
-      container.querySelector('[role=slider]').setAttribute('aria-label','推理强度');
+      container.querySelector('[role=slider]').setAttribute('aria-label','Reasoning effort');
     }
     if (isOrchestrator) {
       const track = fixed ? container.firstElementChild : container.querySelector('.ces-track');
@@ -215,7 +216,7 @@ function PrismReasoningRow({model, route, locked, pending, onSelect, preview}) {
         e.preventDefault();e.stopPropagation();const rect=row.current.getBoundingClientRect();openSliderSettings(rect.left,rect.bottom+4);
       }}},
       h('div',{className:'ces-ag-effort-head'+(fixed ? ' ag-cs-orch-head' : '')},
-        h('span',{className:'ces-ag-effort-title'},preview ? '推理等级 · '+model.name : '推理等级'),
+        h('span',{className:'ces-ag-effort-title'},preview ? 'Reasoning effort · '+model.name : 'Reasoning effort'),
         h('span',{ref:value,className:'ces-ag-effort-value'+(fixed ? ' ag-cs-orch-value' : '')},fixed ? levels[0]?.label || 'Auto' : undefined)),
       h('div',{className:'ces-inline',ref:host},fixed && h('div',{className:'ag-cs-orch-track',role:'status','aria-label':'Orchestrator '+(levels[0]?.label || 'Auto')}))));
 }
@@ -390,12 +391,12 @@ function PrismEffort({directory, available, locked, dismiss, reportFailure, nati
     setProblem('');
     try {
       const result = await directory.select(selection);
-      if (result && !result.ok) throw Error(result.error?.message || '模型选择失败');
+      if (result && !result.ok) throw Error(result.error?.message || 'Could not select the model');
     } catch(error) { if(reportFailure) reportFailure(error.message);else setProblem(error.message); }
   }
   return h('section',{className:'prism-models','data-testid':'model-selector-panel','data-prism-has-slider':String(showSlider),ref:main},
-    h('div',{className:'prism-model-heading',role:'status'},data.status==='loading'?'正在刷新模型列表…':'模型'),
-    rows.length>4 && h('input',{className:'prism-model-search',type:'search','aria-label':'搜索模型',placeholder:'搜索模型…',value:filter,onChange:e=>setFilter(e.target.value)}),
+    h('div',{className:'prism-model-heading',role:'status'},data.status==='loading'?'Refreshing models…':'Models'),
+    rows.length>4 && h('input',{className:'prism-model-search',type:'search','aria-label':'Search models',placeholder:'Search models…',value:filter,onChange:e=>setFilter(e.target.value)}),
     h('div',{className:'prism-model-body','data-effort-space':hasReasoning && prefs.slider ? 'slider' :
       hasReasoning && !nativePane && !selected?.model.reasoning ? 'native' : undefined,
       style:{'--prism-row-count':Math.max(1,visible.length)}},
@@ -421,7 +422,7 @@ function PrismEffort({directory, available, locked, dismiss, reportFailure, nati
           effortName && h('span',{className:'prism-model-tier','data-effort':effort},effortName),
           typeof model.badge?.text==='string' && h('small',{className:'prism-model-badge'},model.badge.text),
           active && h('span',{className:'prism-model-check','aria-hidden':'true'},'✓'));
-      }),!visible.length && h('div',{className:'prism-model-empty',role:'status'},'没有匹配的模型')),
+      }),!visible.length && h('div',{className:'prism-model-empty',role:'status'},'No matching models')),
       showSlider && h(PrismReasoningRow,{key:targetRoute.provider+'/'+current.id,model:current,route:pendingHere?data.pending:targetRoute,
         locked:!pendingHere && (locked || !!data.pending),pending:pendingHere,
         preview:!selected,onSelect:effort=>select({provider:targetRoute.provider,model:current.id,reasoningEffort:effort})})),

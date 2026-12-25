@@ -1,25 +1,27 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 const themes = {
-  auto:'随系统 · 黑曜 / 冷晶', obsidian:'深空黑曜', warm:'暖炭玄岩',
-  crystal:'白昼冷晶', alabaster:'暖白画册', host:'沿用 DSH 外观'
+  auto:'System · Obsidian / Crystal', obsidian:'Deep Obsidian', warm:'Warm Charcoal',
+  crystal:'Daylight Crystal', alabaster:'Warm Alabaster', host:'Keep the app theme'
 };
-const rosters = { 'r:c1,k1+m':'小蟹和紫猫', 'r:w1':'Deepy 鲸鱼', 'r:d1':'银龙', 'r:c1,k1,d1,w1+m':'全员', off:'关闭' };
-const prismFrameRates = {60:'60 FPS',120:'120 FPS',180:'180 FPS',native:'原生满帧'};
-const prismAuraStyles = {prism:'极夜琉纱',neon:'幽邃光晕'};
-const prismAuraLevels = {subtle:'静谧',balanced:'均衡',vivid:'绚丽'};
+const rosters = { 'r:c1,k1+m':'Crab and purple cat', 'r:w1':'Deepy the whale', 'r:d1':'Silver dragon', 'r:c1,k1,d1,w1+m':'Everyone', off:'Off' };
+const prismFrameRates = {60:'60 FPS',120:'120 FPS',180:'180 FPS',native:'Native'};
+const prismAuraStyles = {prism:'Polar Silk',neon:'Deep Halo'};
+const prismAuraLevels = {subtle:'Calm',balanced:'Balanced',vivid:'Vivid'};
 const prismEdgeRanges={edgeIntensity:[0,1],edgeSpeed:[.8,1.2]};
 function validEdgeValue(key,value) {
   const range=prismEdgeRanges[key];
   return !range || (Number.isFinite(value) && value>=range[0] && value<=range[1]);
 }
-const prismRippleLevels = {off:'关闭',subtle:'微光',medium:'标准',full:'鲜明'};
-const prismScrollModes = {inertia:'高速惯性',native:'原生瞬移'};
-const prismCodeFonts = {system:'系统默认',jetbrains:'JetBrains Mono',cascadia:'Cascadia Code',sfmono:'SF Mono / Consolas'};
+const prismRippleLevels = {off:'Off',subtle:'Subtle',medium:'Standard',full:'Bright'};
+const prismScrollModes = {inertia:'Smooth glide',native:'Jump instantly'};
+const prismCodeFonts = {system:'System default',jetbrains:'JetBrains Mono',cascadia:'Cascadia Code',sfmono:'SF Mono / Consolas'};
 const defaults = {theme:'auto', roster:'r:c1,k1+m', vial:true, slider:true, motion:true, fold:true, wallpaper:false, autoTranslate:false,
   thoughtView:'bilingual', accent:'follow', sidebarStudio:false, ambient:100,
   darkAuraStyle:'prism',darkAura:'balanced',edgeIntensity:.85,edgeSpeed:1,homeRipple:true,convRipple:'subtle',effortMemory:true,
   smoothCaret:true,compactComposer:true,bottomScroll:'inertia',directMenu:true,codeFont:'system',codeLigatures:false,
-  targetFps:'180', rim:true, radius:'standard'};
+  targetFps:'180', rim:true, radius:'standard',
+  quickStarts:true, cardTilt:true, homePanel:true};
 // Keep this port's v1 storage independent of the installation name. Old and new
 // releases use the same preferences, chat history, per-model choices and wallpaper.
 const storageNamespace = 'dsh-obsidian-prism';
@@ -91,7 +93,7 @@ function mediaStore(action, value) {
       const store = tx.objectStore('media');
       const request = action === 'get' ? store.get('wallpaper') : action === 'put' ? store.put(value,'wallpaper') : store.delete('wallpaper');
       tx.oncomplete = () => { db.close(); resolve(request.result); };
-      tx.onabort = () => { db.close(); reject(tx.error || new Error('壁纸保存失败')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('Could not save the wallpaper')); };
     };
   });
 }
@@ -156,7 +158,7 @@ function installAppearance(ctx) {
       lightPreset:k==='alabaster'?'alabaster':'crystal',darkAuraStyle:prefs.darkAuraStyle,darkAura:prefs.darkAura,
       homeRipple:prefs.homeRipple?'on':'off',accent:prefs.accent,corners:({compact:'sharp',round:'soft'})[prefs.radius]||'balanced',
       motion:root.dataset.prismMotion==='true'?'standard':'off',composer:prefs.compactComposer?'on':'off',
-      codeFont:prefs.codeFont==='system'?'default':prefs.codeFont,ligatures:prefs.codeLigatures?'1':'0',sidebar:'on',home:'studio',ambient:String(prefs.ambient/100)};
+      lang:'en',codeFont:prefs.codeFont==='system'?'default':prefs.codeFont,ligatures:prefs.codeLigatures?'1':'0',sidebar:'on',home:'studio',ambient:String(prefs.ambient/100)};
     for(const [key,value] of Object.entries(optics)) root.dataset['agCs'+key[0].toUpperCase()+key.slice(1)]=value;
     root.style.setProperty('--ag-ambient-mul',String(prefs.ambient/100));
   };
@@ -173,6 +175,6 @@ function installAppearance(ctx) {
   return () => { active=false;stopHost();stopPrefs(); stopColor(); stopReduce(); stopWall();
     if(theme.getTheme().preference.startsWith(prismPackage+'-')) theme.setTheme(original);
     registered.forEach(remove=>remove());style.remove(); delete root.dataset.prismTheme; delete root.dataset.prismMotion;
-    for (const key of ['Style','Theme','Palette','LightPreset','DarkAuraStyle','DarkAura','HomeRipple','Accent','Corners','Motion','Composer','CodeFont','Ligatures','Sidebar','Home','Ambient']) delete root.dataset['agCs'+key];
+    for (const key of ['Style','Theme','Palette','LightPreset','DarkAuraStyle','DarkAura','HomeRipple','Accent','Corners','Motion','Composer','CodeFont','Ligatures','Sidebar','Home','Ambient','Lang']) delete root.dataset['agCs'+key];
     document.body.classList.remove('prism-light-body'); root.style.removeProperty('--ag-ambient-mul'); };
 }

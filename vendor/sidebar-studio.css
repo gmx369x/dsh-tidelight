@@ -1,3 +1,4 @@
+/* Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE. */
 /* Original CLIENT_CSS from Obsidian Prism v1.0.8-beta.2 vendor/sidebar-studio/sidebar-client.js */
 /* Extracted for the independent DeepSeek Harness port, 2026-11-26. */
 @property --ag-sb-halo-angle{syntax:"<angle>";inherits:false;initial-value:120deg}
@@ -199,11 +200,11 @@ html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelIn
 html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card::before{display:none!important;content:none!important}
 html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card:focus-within{border-color:color-mix(in srgb,var(--ag-sb-active-anchor) 42%,transparent)!important;box-shadow:0 12px 36px rgba(0,0,0,.32),0 0 0 1px color-mix(in srgb,var(--ag-sb-active-anchor) 20%,transparent),inset 0 1px 0 var(--ag-sb-specular)!important}
 html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card [data-lexical-editor="true"]{min-height:44px!important;font-size:15px!important;line-height:1.56!important;padding-top:2px!important}
-html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"问点什么…"!important;color:var(--ag-sb-dim)!important;font-size:15px!important;font-family:var(--ag-sb-font-display)!important}
-html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"交给我一件要处理的事务…"!important}
+html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"Ask anything…"!important;color:var(--ag-sb-dim)!important;font-size:15px!important;font-family:var(--ag-sb-font-display)!important}
+html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"Give me a task to handle…"!important}
 html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder]){color:transparent!important}
-html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"问点什么…";color:var(--ag-sb-dim);font-size:15px;font-family:var(--ag-sb-font-display)}
-html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"交给我一件要处理的事务…"}
+html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"Ask anything…";color:var(--ag-sb-dim);font-size:15px;font-family:var(--ag-sb-font-display)}
+html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"Give me a task to handle…"}
 html[data-ag-cs-style][data-ag-prism-mode="chat"] .z-10[data-ag-cs-input-layer="1"]{z-index:60!important}
 html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="toggle-overview-panel"],html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="titlebar-more-actions"]{display:none!important}
 html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="pure"] [data-testid="conversation-view"] button.tabular-nums{font-size:12.5px!important;min-height:26px!important;padding:2px 8px!important;color:var(--ag-sb-dim)!important;opacity:.84!important;border-radius:999px!important;transition:opacity 160ms ease,color 160ms ease,background-color 160ms ease!important}

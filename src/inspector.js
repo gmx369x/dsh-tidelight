@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // LumaTide sidebar and tab identity updated 2026-12-14. See NOTICE.
 const inspectorKind = prismPackage+'-omni';
 const inspectorId = prismPackage+'/omni';
@@ -60,13 +61,13 @@ function InspectorSource({file,kind}) {
   }),[kind,source]);
   async function copy() {
     try { await navigator.clipboard.writeText(source); setCopied(true); }
-    catch { setProblem('无法访问剪贴板，请选中文本复制。'); }
+    catch { setProblem('Clipboard unavailable. Select the text and copy it.'); }
   }
   return h(React.Fragment,null,
     h('div',{className:'wb-controls'},
-      h('button',{type:'button',className:'wb-btn','aria-pressed':wrap,onClick:()=>setWrap(!wrap)},'自动换行'),
-      h('button',{type:'button',className:'wb-btn',onClick:copy},copied?'已复制':'复制文本'),
-      bytes < file.size && h('button',{type:'button',className:'wb-btn',onClick:()=>{setCopied(false);setBytes(bytes+pageSize);}},'加载更多')),
+      h('button',{type:'button',className:'wb-btn','aria-pressed':wrap,onClick:()=>setWrap(!wrap)},'Wrap lines'),
+      h('button',{type:'button',className:'wb-btn',onClick:copy},copied?'Copied':'Copy text'),
+      bytes < file.size && h('button',{type:'button',className:'wb-btn',onClick:()=>{setCopied(false);setBytes(bytes+pageSize);}},'Load more')),
     problem && h('div',{role:'status'},problem),
     h('pre',{className:'wb-source-pane','data-wrap':wrap?'1':'0'},kind==='diff' ? diffs : source));
 }
@@ -81,15 +82,15 @@ function InspectorFile({file}) {
   },[file]);
   if (['diff','text','code'].includes(kind)) return h(InspectorSource,{file,kind});
   if (kind==='html') return h(React.Fragment,null,
-    h('div',{className:'wb-controls'},['预览','源代码'].map((txt,i)=>h('button',{key:txt,type:'button',className:'wb-btn',
+    h('div',{className:'wb-controls'},['Preview','Source'].map((txt,i)=>h('button',{key:txt,type:'button',className:'wb-btn',
       'aria-pressed':sourceMode===!!i,onClick:()=>setSourceMode(!!i)},txt))),
     sourceMode ? h(InspectorSource,{file,kind:'code'}) : url && h('iframe',{className:'wb-frame',sandbox:'',src:url,title:file.name}));
   if (kind==='pdf') return url && h('iframe',{className:'wb-frame',title:file.name,src:url});
   if (kind==='image') return h(React.Fragment,null,
     h('div',{className:'wb-controls'},
-      h('button',{type:'button',className:'wb-btn','aria-label':'缩小图像',disabled:zoom<=.5,onClick:()=>setZoom(Math.max(.5,zoom-.25))},'−'),
-      h('button',{type:'button',className:'wb-btn','aria-label':'图像适应宽度',onClick:()=>setZoom(1)},Math.round(zoom*100)+'%'),
-      h('button',{type:'button',className:'wb-btn','aria-label':'放大图像',disabled:zoom>=4,onClick:()=>setZoom(Math.min(4,zoom+.25))},'+')),
+      h('button',{type:'button',className:'wb-btn','aria-label':'Zoom out',disabled:zoom<=.5,onClick:()=>setZoom(Math.max(.5,zoom-.25))},'−'),
+      h('button',{type:'button',className:'wb-btn','aria-label':'Fit to width',onClick:()=>setZoom(1)},Math.round(zoom*100)+'%'),
+      h('button',{type:'button',className:'wb-btn','aria-label':'Zoom in',disabled:zoom>=4,onClick:()=>setZoom(Math.min(4,zoom+.25))},'+')),
     h('div',{className:'wb-image-bed'},url&&h('img',{src:url,alt:file.name,style:{width:zoom*100+'%'}})));
   return h('div',{className:'wb-media-bed'},url && h(kind,{src:url,controls:true,preload:'metadata','aria-label':file.name}));
 }
@@ -100,21 +101,21 @@ function InspectorContents({tab,remote}) {
   const [fileVersion,bumpFile] = React.useReducer(n=>n+1,0);
   const url = file ? '' : remote;
   const kind = file ? inspectFileKind(file) : url ? 'web' : 'file';
-  return h('section',{className:'prism-inspector','aria-label':'光汐资源检视台'},
+  return h('section',{className:'prism-inspector','aria-label':'TideLight file viewer'},
     h('header',{className:'wb-topbar'},
       h('span',{className:'wb-badge'},kind.toUpperCase()),
-      h('strong',{className:'wb-filename',title:file?.name||url||'资源检视台'},file?.name || (url && new URL(url).host) || '资源检视台'),
-      h('button',{type:'button',className:'wb-btn',onClick:()=>picker.current?.click()},'选择文件'),
-      h('input',{ref:picker,type:'file',hidden:true,'aria-label':'选择检视台文件',onChange:e=>{
+      h('strong',{className:'wb-filename',title:file?.name||url||'File viewer'},file?.name || (url && new URL(url).host) || 'File viewer'),
+      h('button',{type:'button',className:'wb-btn',onClick:()=>picker.current?.click()},'Choose file'),
+      h('input',{ref:picker,type:'file',hidden:true,'aria-label':'Choose a file to view',onChange:e=>{
         const next=e.target.files[0];if(next){setFile(next);bumpFile();}e.target.value='';
       }}),
-      h('button',{type:'button',className:'wb-btn wb-hide','aria-label':'收起资源检视台',title:'收起资源检视台',
+      h('button',{type:'button',className:'wb-btn wb-hide','aria-label':'Close file viewer',title:'Close file viewer',
         onClick:()=>inspectorSidebar?.hide(tab.id)},h(PrismInspectorIcon,{size:14}))),
     file ? h(InspectorFile,{file,key:fileVersion}) : url ? h(React.Fragment,null,
       h('div',{className:'wb-address'},h('span',{title:url},url),
-        h('a',{className:'wb-btn',href:url,target:'_blank',rel:'noopener noreferrer',title:'在外部浏览器打开原链接'},'打开原链接')),
-      h('iframe',{className:'wb-frame',src:url,title:'网页预览',sandbox:'allow-scripts allow-forms allow-presentation',referrerPolicy:'no-referrer'})) :
-      h('div',{className:'wb-empty'},h(PrismInspectorIcon,{size:28}),h('p',null,'选择本机文件，或点击对话中的网页链接。')));
+        h('a',{className:'wb-btn',href:url,target:'_blank',rel:'noopener noreferrer',title:'Open the original link in your browser'},'Open link')),
+      h('iframe',{className:'wb-frame',src:url,title:'Web preview',sandbox:'allow-scripts allow-forms allow-presentation',referrerPolicy:'no-referrer'})) :
+      h('div',{className:'wb-empty'},h(PrismInspectorIcon,{size:28}),h('p',null,'Choose a file, or click a web link in a chat.')));
 }
 
 function InspectorBody({useTabInfo}) {
@@ -128,14 +129,14 @@ function registerPrismInspector(ctx) {
   ctx.effect(()=>{
     const sidebar=ctx.sidebarRight;
     inspectorSidebar=sidebar;
-    const definition=ctx.sidebarRightTabs.register({id:inspectorId,kind:inspectorKind,title:()=>'光汐检视台',keepMounted:true,
-      guide:[{id:inspectorId,order:40,title:()=>'光汐资源检视台',icon:PrismInspectorIcon}]});
+    const definition=ctx.sidebarRightTabs.register({id:inspectorId,kind:inspectorKind,title:()=>'TideLight viewer',keepMounted:true,
+      guide:[{id:inspectorId,order:40,title:()=>'TideLight file viewer',icon:PrismInspectorIcon}]});
     const body=ctx.slots.inject('sidebar.right.pane.tab',()=>ctx.slots.register({name:'sidebar.right.pane.tab',key:inspectorId},InspectorBody));
     const title=ctx.slots.inject('sidebar.right.pane.tab.title',()=>ctx.slots.register({name:'sidebar.right.pane.tab.title',key:inspectorId},
-      ()=>h('span',{className:'prism-inspector-title'},h(PrismInspectorIcon,{size:14}),'光汐检视台')));
+      ()=>h('span',{className:'prism-inspector-title'},h(PrismInspectorIcon,{size:14}),'TideLight viewer')));
     const entry=ctx.slots.inject('conversation.session.header.utilities',()=>ctx.slots.register({
       name:'conversation.session.header.utilities',id:inspectorId+'/open',order:40},()=>h('button',{
-        className:'prism-rail-button',type:'button','aria-label':'打开资源检视台',title:'打开资源检视台',onClick:()=>showPrismInspector()
+        className:'prism-rail-button',type:'button','aria-label':'Open file viewer',title:'Open file viewer',onClick:()=>showPrismInspector()
       },h(PrismInspectorIcon))));
     return ()=>{
       for (const {kind,sessionId,tabId} of sidebar.openTabs.getSnapshot()) if (kind===inspectorKind) sidebar.closeIn(sessionId,tabId);

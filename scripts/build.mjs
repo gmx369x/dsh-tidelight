@@ -1,4 +1,4 @@
-// Modified for LumaTide v0.3.6, 2026-12-14. Upstream sources and licenses are listed in NOTICE.
+// Modified for TideLight v1.0.0, 2026-12-25, from LumaTide v0.3.6, 2026-12-14. Upstream sources and licenses are listed in NOTICE.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
@@ -213,7 +213,7 @@ for (const [name, file, globalExport] of [
   vendors.push('const ' + name + ' = ((globalThis) => { const module = {exports:{}};\n' + source +
     '\nreturn ' + (globalExport ? 'globalThis.' + globalExport : 'module.exports') + '; })(Object.create(window));');
 }
-const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','studio-home','chat-space','inspector','outline-rail','controls','composer','pet-hop','model-menu','panel-stage','panel','client'];
+const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','home-kit','studio-home','chat-space','inspector','outline-rail','controls','composer','pet-hop','model-menu','panel-stage','panel','client'];
 const modules = await Promise.all(files.map(k => read('src/' + k + '.js')));
 const icon = 'data:image/svg+xml,'+encodeURIComponent(await read('assets/icon.svg'));
 const css = [
@@ -222,10 +222,10 @@ const css = [
     .replace('.xterm,.xterm-rows,',''),
   await read('vendor/studio-tokens.css'), await read('vendor/studio-dashboard.css'),
   (await read('vendor/sidebar-studio.css')).replaceAll('html[data-theme="light"]','html[data-ag-cs-theme="light"]'),
-  ...await Promise.all(['prism','shell','studio-home','chat-space','inspector','outline-rail','composer','model-menu','panel'].map(k=>read('src/'+k+'.css'))),
+  ...await Promise.all(['prism','shell','studio-home','home-kit','chat-space','inspector','outline-rail','composer','model-menu','panel'].map(k=>read('src/'+k+'.css'))),
 ].join('\n').replace('__LUMATIDE_ICON__',icon);
 const {name,version} = JSON.parse(await read('package.json'));
-const bundle = ['// Independent DSH adaptation, modified 2026-12-14. Upstream Obsidian Prism by RMvdesi and contributors. GPL-3.0-only. See NOTICE and THIRD_PARTY_NOTICES.md.',
+const bundle = ['// TideLight, a modified version of LumaTide 0.3.6, changed 2026-12-25. Upstream Obsidian Prism by RMvdesi and contributors. GPL-3.0-only. See NOTICE and THIRD_PARTY_NOTICES.md.',
   'window.__ModuleLoader__.load({id:' + JSON.stringify(name) + ',factory(require){',
   'const prismPackage = ' + JSON.stringify(name) + ';',
   'const prismVersion = ' + JSON.stringify(version) + ';',

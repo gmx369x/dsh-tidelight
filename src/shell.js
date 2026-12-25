@@ -1,3 +1,4 @@
+// Modified for TideLight v1.0.0, 2026-12-25: English text and interface changes. See NOTICE.
 // DSH scene integration, modified 2026-12-14. See NOTICE for the upstream optical renderers.
 const panelEvent = prismPackage+':open-panel';
 function emitPanel(tab='settings') {window.dispatchEvent(new CustomEvent(panelEvent,{detail:{tab}}));}
@@ -195,12 +196,12 @@ function TranscriptMenu({menu,root,close,open,compactContext}) {
   },[menu,close]);
   const editor=root.querySelector('[data-composer-input][contenteditable=true]');
   const plan=root.querySelector('[data-slot="conversation.input.plan"] button:not(:disabled)');
-  const items=[...(menu.text?[['copy','file','复制选区','']]:[]),['chat','chat',menu.text?'就选区旁聊':'侧边提问','/btw'],
-    ...(menu.text?[['translate','translate','译为中文','']]:[]),['outline','list','会话大纲','Alt ↑ ↓'],['files','file','文件预览',''],
-    ...(plan?[['plan','list','切换计划模式','']]:[]),...(compactContext && editor && !editor.textContent.trim()?[['compact','chat','压缩上下文','/compact']]:[])];
+  const items=[...(menu.text?[['copy','file','Copy selection','']]:[]),['chat','chat',menu.text?'Ask about selection':'Ask on the side','/btw'],
+    ...(menu.text?[['translate','translate','Translate to English','']]:[]),['outline','list','Chat outline','Alt ↑ ↓'],['files','file','File preview',''],
+    ...(plan?[['plan','list','Toggle plan mode','']]:[]),...(compactContext && editor && !editor.textContent.trim()?[['compact','chat','Compact context','/compact']]:[])];
   async function activate(id){
     if(id==='copy'){
-      try {await navigator.clipboard.writeText(menu.text);} catch {setProblem('复制失败，请使用系统复制快捷键。');return;}
+      try {await navigator.clipboard.writeText(menu.text);} catch {setProblem('Copy failed. Press Ctrl+C instead.');return;}
     }else if(id==='compact'){
       setSubmitting(true);
       try{await compactContext();}
@@ -209,7 +210,7 @@ function TranscriptMenu({menu,root,close,open,compactContext}) {
     else open(id,menu.text);
     close();
   }
-  return createPortal(h('div',{ref:el,className:'ag-cs-ctx-menu prism-context',role:'menu','aria-label':'会话快捷菜单',
+  return createPortal(h('div',{ref:el,className:'ag-cs-ctx-menu prism-context',role:'menu','aria-label':'Chat quick menu',
     onKeyDown:e=>{if(e.key==='Escape'){e.preventDefault();close();}else if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();const buttons=[...el.current.querySelectorAll('button')];buttons[(buttons.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();}}},
     menu.text&&h('p',{'data-ctx-quote':'1'},'“'+menu.text.slice(0,45)+'”'),items.map(([id,icon,title,kbd])=>h('button',{key:id,type:'button',role:'menuitem',disabled:submitting,className:'ag-cs-ctx-item'+(id==='chat'?' is-primary':''),onClick:()=>activate(id)},modeIcon(icon),h('span',null,title),kbd&&h('kbd',null,kbd))),problem&&h('p',{role:'alert'},problem)),document.body);
 }
