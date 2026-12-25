@@ -25,7 +25,7 @@ You need [Git](https://git-scm.com/downloads).
 
 1. In DSH, turn off or remove `dsh-lumatide` if you have it. Do not run both at once.
 2. Open **Plugins → Add plugin**.
-3. Paste the address of this GitHub repository and add it.
+3. Paste `https://github.com/gmx369x/dsh-tidelight` and add it.
 4. Quit DSH completely, including its tray icon, then open it again.
 
 Your LumaTide settings carry over. To remove TideLight, turn it off or remove it on the Plugins page.
