@@ -16,6 +16,7 @@ TideLight is a modified version of [LumaTide 0.3.6](https://github.com/Xintao-H/
 - **Breakable glass.** Click empty glass on the activity card to crack it, and again to break it. Each pane hides a second chart. Clicking a day still opens its chats.
 - **Opening animation.** A humpback whale surfaces under the aurora, and the water drains away to show the app. Light themes get a sunrise version. It plays once when the app opens. Click or press a key to skip it.
 - **Livelier sidebar.** Aurora light that gathers beside the open chat, a strip showing your last 14 days, and project colours that match the home charts.
+- **Jumping pets.** The pixel pets jump around by themselves. They wait while you type or while DeepSeek is working. Turn them off in the Interaction settings.
 - **Projects tab** with your chats per project.
 - **Recent chats tab** and a **day streak** on the home screen.
 - **Small touches.** A greeting that follows the time of day, cards that lean towards your pointer, and a whale that gives tips when you click it.
@@ -56,6 +57,7 @@ Install from GitHub, not from your working folder. DSH links to a local folder, 
 | `src/break-glass.js`, `src/break-glass.css` | Breakable glass and the charts under it |
 | `src/tide-rise.js`, `src/tide-rise.css`, `assets/whale-night.mp4` | Opening animation |
 | `src/side-tide.js`, `src/side-tide.css` | Sidebar glow, activity strip and project colours |
+| `src/pet-play.js`, `src/pet-timer.js` | Jumping pets |
 | `src/studio-home.js` | Home screen, activity map, trends |
 | `src/panel.js` | Settings |
 | `src/state.js` | Default settings and theme names |

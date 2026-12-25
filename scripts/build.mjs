@@ -7,6 +7,7 @@ const read = name => readFile(new URL(name, root), 'utf8');
 const home = '[data-content-phase="hero"][data-prism-code-view]';
 const conversation = '[data-content-phase="active"][data-prism-code-view] > [data-slot="conversation.hero.frame"]';
 const markdown = '[data-chat-group-part="response"] [data-text-interaction-source]';
+const petLeapMethod = new Function(await read('src/pet-play.js') + ';return petLeapMethod;')();
 const vendors = [];
 for (const [name, file, globalExport] of [
   ['water','vial-core'], ['actors','dual-mascot-rig'], ['rippleCore','ripple-core'],
@@ -34,6 +35,15 @@ for (const [name, file, globalExport] of [
         if (moved.size) { syncAllStackedFollowers(); renderAllFrames(); }
       },
 ` + anchor);
+    // TideLight: let the pets jump on their own.
+    for (const [from, to] of [
+      [anchor, petLeapMethod + anchor],
+      ['    let duetUntil = 0;', '    let duetUntil = 0;\n    let playUntil = 0;'],
+      ['|| -sign * 2.6, -7.2, 7.2), -2.7);', '|| -sign * 2.6, -7.2, 7.2), -2.7, { noSnap: nowMs() < playUntil });'],
+    ]) {
+      if (source.split(from).length !== 2) throw Error('Review the pet play hook: ' + from.trim());
+      source = source.replace(from, () => to);
+    }
   }
   if (file === 'ripple-core') {
     // Both the GPU and 2D renderer consume this glyph buffer (glyph, opacity, wave mix, prism hue).
@@ -213,7 +223,7 @@ for (const [name, file, globalExport] of [
   vendors.push('const ' + name + ' = ((globalThis) => { const module = {exports:{}};\n' + source +
     '\nreturn ' + (globalExport ? 'globalThis.' + globalExport : 'module.exports') + '; })(Object.create(window));');
 }
-const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','home-kit','break-glass','studio-home','side-tide','tide-rise','chat-space','inspector','outline-rail','controls','composer','pet-hop','model-menu','panel-stage','panel','client'];
+const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','home-kit','break-glass','studio-home','side-tide','tide-rise','chat-space','inspector','outline-rail','controls','composer','pet-hop','pet-timer','model-menu','panel-stage','panel','client'];
 const modules = await Promise.all(files.map(k => read('src/' + k + '.js')));
 const icon = 'data:image/svg+xml,'+encodeURIComponent(await read('assets/icon.svg'));
 const css = [

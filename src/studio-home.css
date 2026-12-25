@@ -28,6 +28,8 @@
 [data-content-phase=hero]:has(.prism-home-seat) [class*=_heroWorkspaceRow] {
   position:relative;z-index:3;align-self:flex-start;max-width:100%;margin:0 0 16px;
 }
+/* The message box is its own layer, so its command menu cannot rise above this row. Lower the row while a menu is open. */
+[data-content-phase=hero]:has(.prism-home-seat) [class*=_composerHero]:has([class*=_overlayAnchor] [class*=_surface]) [class*=_heroWorkspaceRow] {z-index:auto;}
 html[data-ag-cs-style] [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-card] [data-composer-placeholder] {font-size:0;}
 [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-placeholder]::after {
   content:'Describe a task or ask a question';font:400 14px/22px var(--font-sans);

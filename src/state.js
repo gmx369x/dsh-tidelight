@@ -21,7 +21,7 @@ const defaults = {theme:'auto', roster:'r:c1,k1+m', vial:true, slider:true, moti
   darkAuraStyle:'prism',darkAura:'balanced',edgeIntensity:.85,edgeSpeed:1,homeRipple:true,convRipple:'subtle',effortMemory:true,
   smoothCaret:true,compactComposer:true,bottomScroll:'inertia',directMenu:true,codeFont:'system',codeLigatures:false,
   targetFps:'180', rim:true, radius:'standard',
-  quickStarts:true, cardTilt:true, homePanel:true, breakGlass:true,
+  quickStarts:true, cardTilt:true, homePanel:true, breakGlass:true, petJumps:true,
   tideRise:true, sideGlow:true, sideStrip:true, sideColors:true};
 // Keep this port's v1 storage independent of the installation name. Old and new
 // releases use the same preferences, chat history, per-model choices and wallpaper.

@@ -195,6 +195,7 @@ function SettingsPanel({startOpen=false}={}) {
           toggle('rim','Pointer reflections','Light follows your pointer around the message box and the home card.'),
           toggle('fold','Fold long code','Show expand and collapse buttons under long code blocks.'),
           panelRow('roster','Pets','Choose which pets appear by lighting their spotlights.',null)
+          ,toggle('petJumps','Jumping pets','The pets jump around every few seconds. They stop while you type or while DeepSeek is working, and sleep when nothing happens. Needs Motion to be on.')
         ],h(PrismRoster,{value:p.roster,onOpen:openStage})),
         groupBox('thought','Thinking translation',[
           toggle('autoTranslate','Translate opened thinking automatically','When you open the thinking text, the current model translates it to English. Uses tokens.'),

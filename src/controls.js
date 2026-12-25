@@ -93,6 +93,8 @@ function Vial({pressure,running,reduced,theme}) {
 const prismMascotRigs=new WeakMap();
 
 function disposePrismMascots(perch) {
+  perch.stopPlay?.();
+  perch.stopPlay=null;
   if (perch.host) prismMascotRigs.delete(perch.host);
   perch.rig?.dispose();
   perch.host?.remove();
@@ -170,6 +172,7 @@ function Mascots({root,mainPerch,options}) {
         perch.rig=actors.mountDualMascotStage(perch.host,{mascot:prefs.roster,camp:readCamp()||'deepseek',
           reducedMotion:!prefs.motion || prefersReducedMotion(),streaming:root.dataset.prismRunning==='true',hasError:root.dataset.prismError==='true'});
         prismMascotRigs.set(perch.host,perch.rig);
+        perch.stopPlay=startPetPlay(perch);
         // Commit the rig's initial coordinates before enabling its walking transition.
         perch.host.getBoundingClientRect();
         perch.host.removeAttribute('data-prism-placing');
