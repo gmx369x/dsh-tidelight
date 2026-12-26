@@ -1,0 +1,4 @@
+node_modules/
+*.tgz
+# Pictures for the GitHub page. The plugin does not need them.
+assets/page/
