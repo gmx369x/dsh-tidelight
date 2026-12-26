@@ -73,7 +73,7 @@ A humpback whale surfaces under the northern lights, then the water drains away 
 
 | | What you get |
 |---|---|
-| 🇬🇧 **English** | The home screen, settings, menus and messages are in English. Translation tools translate to English |
+| 🌐 **English** | The home screen, settings, menus and messages are in English. Translation tools translate to English |
 | ⚡ **Quick-start cards** | Click a card to fill the message box. It never sends for you. Add, edit or remove cards |
 | 🗓️ **Activity map** | Click a day to see its chats, then click a chat to open it |
 | 📊 **Projects and recent chats** | Two more tabs on the home screen, and a day streak |
