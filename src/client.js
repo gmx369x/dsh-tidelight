@@ -103,7 +103,7 @@ function apply(ctx) {
   },'Prism: composer pets');
   registerPrismInspector(ctx);
   ctx.effect(()=>installAppearance(ctx),'Prism: interface');
-  ctx.effect(()=>{openWithTide();return ()=>tideRiseStop?.();},'TideLight: opening');
+  ctx.effect(()=>openWithTide(),'TideLight: opening');
   const register=(name,component,extra={})=>ctx.slots.inject(name,()=>ctx.slots.register({
     name,id:prismPackage+'/'+name,order:45,...extra
   },component));

@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/page/banner.jpg" width="100%" alt="TideLight: make DeepSeek Harness feel alive. A humpback whale surfaces under the northern lights."></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.4.0-0f766e" alt="Version 1.4.0">
+  <img src="https://img.shields.io/badge/version-1.4.1-0f766e" alt="Version 1.4.1">
   <img src="https://img.shields.io/badge/DeepSeek_Harness-0.3-2563eb" alt="For DeepSeek Harness 0.3">
   <img src="https://img.shields.io/badge/themes-dark_and_light-7c3aed" alt="Dark and light themes">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-64748b" alt="GPL-3.0 licence"></a>
@@ -60,7 +60,7 @@ The **Active days** and **Day streak** boxes break too. They hide your busiest w
 
 ## The opening
 
-A humpback whale surfaces under the northern lights, then the water drains away to show the app. It takes about 3 seconds and plays once when the app opens. Click or press a key to skip it. Light themes get a sunrise version.
+A humpback whale surfaces under the northern lights, then the water drains away to show the app. It plays once when the app starts, as soon as the app has finished loading its plugins, and takes about 3 seconds. Closing the window with X only hides the app, so opening it again does not play it. Click or press a key to skip it. Light themes get a sunrise version.
 
 <p align="center">
   <picture>
@@ -122,7 +122,7 @@ Install from GitHub, not from your working folder. DSH links to a local folder, 
 
 [GPL-3.0-only](LICENSE). If you share a changed version, keep the same licence, share its source, keep the credits, and say what you changed and when. See [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The whale in the opening film and in the banner is based on [High-Poly Humbpack Whale](https://sketchfab.com/3d-models/high-poly-humbpack-whale-5a6a09f1c27e4d0f890f2a30c10d7a81) by [K9239](https://sketchfab.com/K9239), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was posed, animated, lit and rendered for TideLight.
+The whale in the opening film, the banner and the market icon is based on [High-Poly Humbpack Whale](https://sketchfab.com/3d-models/high-poly-humbpack-whale-5a6a09f1c27e4d0f890f2a30c10d7a81) by [K9239](https://sketchfab.com/K9239), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was posed, animated, lit and rendered for TideLight.
 
 - Obsidian Prism, the original work: Copyright (C) 2026 RMvdesi and contributors
 - LumaTide, the DSH version: Xintao-H

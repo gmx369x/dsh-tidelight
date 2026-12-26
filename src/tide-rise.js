@@ -1,7 +1,10 @@
 // TideLight opening, written 2026-12-26. GPL-3.0-only. See NOTICE.
 // Dark themes play a rendered film of a whale surfacing (see NOTICE for the model's credit). Light themes, and dark ones
 // that cannot load the film, get a small ray-marched sea. Both end with water draining off the screen.
-const tideRiseSeconds=2.7, tideFilmSeconds=3.2, tideRisePatience=1500;
+const tideRiseSeconds=2.7, tideFilmSeconds=3.2;
+// The desktop app shows its window first and is then busy starting plugins for a few seconds. Wait for the picture, and then
+// for a quiet moment, so the whale does not stutter. A slow computer gets the opening anyway, after tideRiseSettle.
+const tideRisePatience=9000, tideRiseSettle=3000, tideRiseCalm=250;
 const tideRiseVertex='#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}';
 const tideShaderHead=`#version 300 es
 precision highp float;
@@ -424,7 +427,7 @@ function tideLook() {
   return {light:root.dataset.agCsTheme==='light',hue,low:blend([.05,.72,.5],chosen?.7:.16),high:blend([.36,.13,.86],chosen?.55:.14)};
 }
 let tideRiseStop;
-function playTideRise({onEnd}={}) {
+function playTideRise({onStart,onEnd}={}) {
   tideRiseStop?.();
   const layer=document.createElement('div'),look=tideLook();
   let canvas=document.createElement('canvas');
@@ -433,7 +436,7 @@ function playTideRise({onEnd}={}) {
   // The top layer keeps it above open dialogs without moving the keyboard focus.
   layer.popover='manual';document.body.append(layer);layer.showPopover();
   let scene=createTideScene(canvas,look.light?undefined:loadTideFilm()),born=performance.now();
-  let frame,last,clock=0,running=false,slow=0,scale=Math.min(devicePixelRatio||1,1.5),closed=false;
+  let frame,last,seen,ready,calm,clock=0,running=false,slow=0,scale=Math.min(devicePixelRatio||1,1.5),closed=false;
   const pixels=1.9e6;
   const size=()=>{
     const w=innerWidth,hgt=innerHeight,k=Math.min(scale,Math.sqrt(pixels/(w*hgt)));
@@ -465,13 +468,16 @@ function playTideRise({onEnd}={}) {
     if(scene?.failed() && clock<.3) {
       // No film: use the live sea on a fresh canvas.
       scene.dispose();const next=document.createElement('canvas');canvas.replaceWith(next);canvas=next;
-      scene=createTideScene(canvas);born=now;clock=0;running=false;delete layer.dataset.running;
+      scene=createTideScene(canvas);born=now;clock=0;running=false;ready=undefined;delete layer.dataset.running;
     }
     if(!running) {
-      if(!scene || now-born>tideRisePatience) {leave(320);return;}
-      if(!scene.ready()) return;
+      if(seen===undefined || now-seen>50) calm=now;
+      seen=now;
+      if(!scene || now-born>tideRisePatience && ready===undefined) {leave(320);return;}
+      if(ready===undefined && scene.ready()) ready=now;
+      if(ready===undefined || now-calm<tideRiseCalm && now-ready<tideRiseSettle) return;
       if(!scene.start()) {leave(320);return;}
-      running=true;size();last=now;layer.dataset.running='1';
+      running=true;size();last=now;layer.dataset.running='1';onStart?.();
     }
     if(scene.lost()) {stop();return;}
     const gap=now-last;last=now;
@@ -482,7 +488,7 @@ function playTideRise({onEnd}={}) {
     if(clock>=scene.seconds) {stop();return;}
     scene.draw(clock,look);
   };
-  const guard=setTimeout(stop,tideRisePatience*2+tideFilmSeconds*2000);
+  const guard=setTimeout(stop,tideRisePatience*2+tideRiseSettle+tideFilmSeconds*2000);
   for(const type of ['pointerdown','keydown']) window.addEventListener(type,skip,true);
   window.addEventListener('resize',size);
   tideRiseStop=stop;
@@ -490,11 +496,18 @@ function playTideRise({onEnd}={}) {
   return stop;
 }
 const tideRiseKey=storageNamespace+'/opening-played';
-// Once per window: a new chat, a reload or a plugin update does not play it again.
+// Once per window: a new chat, a reload or a plugin update does not play it again. It counts as played when somebody could
+// see it, so a window that is still hidden, for example behind the welcome screen, plays it when it appears.
 function openWithTide() {
-  try {
-    if(sessionStorage.getItem(tideRiseKey)) return;
-    sessionStorage.setItem(tideRiseKey,'1');
-  } catch {return;}
-  if(prefs.tideRise && prefs.motion && !prefersReducedMotion() && !document.hidden) playTideRise();
+  let gone=false,played=false;
+  const allowed=()=>prefs.tideRise && prefs.motion && !prefersReducedMotion();
+  const mark=()=>{played=true;try {sessionStorage.setItem(tideRiseKey,'1');} catch {}};
+  const begin=()=>{
+    if(gone || played || document.hidden || tideRiseStop) return;
+    if(!allowed()) {mark();return;}
+    playTideRise({onStart:mark,onEnd:()=>{if(!gone && !document.hidden) mark();}});
+  };
+  try {if(sessionStorage.getItem(tideRiseKey)) return ()=>tideRiseStop?.();} catch {return ()=>tideRiseStop?.();}
+  document.addEventListener('visibilitychange',begin);begin();
+  return ()=>{gone=true;document.removeEventListener('visibilitychange',begin);tideRiseStop?.();};
 }

@@ -1,5 +1,10 @@
 # TideLight changes
 
+## 1.4.1 (2026-12-27)
+
+- Fixed the opening in the desktop app. It gave up after 1.5 seconds, while the app was still starting its plugins, so the whale never appeared. It now waits until the app runs smoothly.
+- A window that is still hidden no longer uses up the opening. It plays when the window appears.
+
 ## 1.4.0 (2026-12-26)
 
 - The pixel pets jump around by themselves every few seconds. They wait while you type or while DeepSeek is working, and fall asleep when nothing happens. Moving the mouse or typing keeps them awake.

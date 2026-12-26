@@ -1,4 +1,5 @@
 node_modules/
 *.tgz
-# Pictures for the GitHub page. The plugin does not need them.
+# Pictures for the GitHub page and the market. The plugin does not need them.
 assets/page/
+assets/market-icon.png

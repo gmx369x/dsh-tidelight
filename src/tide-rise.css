@@ -5,9 +5,10 @@
 .tide-opening[data-running] {background:none;}
 .tide-opening canvas {position:absolute;inset:0;width:100%;height:100%;opacity:0;}
 .tide-opening[data-running] canvas {opacity:1;}
-/* A quiet line of light while the graphics chip prepares the scene. */
+/* A quiet line of light, breathing while the app is still starting. */
 .tide-opening i {position:absolute;left:18%;right:18%;bottom:9%;height:2px;border-radius:2px;filter:blur(.6px);
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ag-cs-accent,#669DF6) 80%,white),transparent);animation:tide-opening-wait .9s ease-out both;}
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ag-cs-accent,#669DF6) 80%,white),transparent);animation:tide-opening-wait .9s ease-out both,tide-opening-breathe 1.6s .9s ease-in-out infinite alternate;}
 .tide-opening[data-running] i {display:none;}
 @keyframes tide-opening-wait {from {opacity:0;transform:scaleX(.2);}}
+@keyframes tide-opening-breathe {to {opacity:.35;transform:scaleX(.72);}}
 .tide-opening-control {display:flex;align-items:center;gap:10px;flex:none;}

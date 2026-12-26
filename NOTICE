@@ -1,5 +1,5 @@
 TideLight: modification notice
-Changed on 2026-12-25 and 2026-12-26. TideLight 1.4.0 is a modified version of LumaTide 0.3.6
+Changed on 2026-12-25 to 2026-12-27. TideLight 1.4.1 is a modified version of LumaTide 0.3.6
 by Xintao-H (https://github.com/Xintao-H/dsh-lumatide), which is based on
 Obsidian Prism by RMvdesi (https://github.com/RMvdesi/obsidian-prism).
 Changed: interface text translated to English, home screen extended
@@ -11,9 +11,9 @@ modified; the full list is in the git history. TideLight is not an official
 release of, or endorsed by, either project. Licence: GPL-3.0-only.
 
 Opening film: assets/whale-night.mp4 was rendered in Blender for TideLight.
-The pictures assets/page/banner.jpg and assets/page/opening.webp show the same
-scene. The sea, sky, spray and movement were made for TideLight. The whale in it is
-based on "High-Poly Humbpack Whale"
+The pictures assets/page/banner.jpg, assets/page/opening.webp and
+assets/market-icon.png show the same scene. The sea, sky, spray and movement
+were made for TideLight. The whale in it is based on "High-Poly Humbpack Whale"
 (https://sketchfab.com/3d-models/high-poly-humbpack-whale-5a6a09f1c27e4d0f890f2a30c10d7a81)
 by K9239 (https://sketchfab.com/K9239), licensed under CC-BY-4.0
 (http://creativecommons.org/licenses/by/4.0/). Changes: posed, bent, animated,
